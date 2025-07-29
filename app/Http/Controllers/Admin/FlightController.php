@@ -7,6 +7,7 @@ use App\Models\Flight;
 use App\Models\Airport;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Yajra\DataTables\DataTables;
+use Carbon\Carbon;
 
 
 use App\Http\Controllers\Controller;
@@ -116,6 +117,36 @@ class FlightController extends Controller
 
         return redirect()->route('admin.flights.index')->with('success', 'data berhasil dihapus');
     }
+
+    public function show($id)
+    {
+
+        try {
+            $flight = Flight::with(['fromAirport', 'toAirport'])->findOrFail($id);
+
+            return response()->json([
+                'airline' => $flight->airline,
+                'flight_code' => $flight->flight_code,
+                'departure_date' => Carbon::parse($flight->departure_time)->format('d F Y'),
+                'departure_time' => Carbon::parse($flight->departure_time)->format('H:i A'),
+                'arrival_date' => Carbon::parse($flight->arrival_time)->format('d F Y'),
+                'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
+                'capacity' => $flight->capacity,
+                'from_airport' => [
+                    'name' => optional($flight->fromAirport)->name,
+                    'code' => optional($flight->fromAirport)->code,
+                ],
+                'to_airport' => [
+                    'name' => optional($flight->toAirport)->name,
+                    'code' => optional($flight->toAirport)->code,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error("Gagal mengambil data flight: " . $e->getMessage());
+            return response()->json(['error' => 'Gagal memuat data flight.'], 500);
+        }
+    }
+
 
 
 

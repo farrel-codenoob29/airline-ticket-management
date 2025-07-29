@@ -22,8 +22,8 @@
                             <th>No</th>
                             <th>Nama</th>
                             <th>Kode</th>
-                            <th>Kota</th>
                             <th>Negara</th>
+                            <th>Kota</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -54,12 +54,12 @@
                                     name: 'code'
                                 },
                                 {
-                                    data: 'city',
-                                    name: 'city'
-                                },
-                                {
                                     data: 'country',
                                     name: 'country'
+                                },
+                                {
+                                    data: 'city',
+                                    name: 'city'
                                 },
                                 {
                                     data: 'action',
@@ -73,6 +73,7 @@
                         // Show Create Modal
                         $('#btnOpenCreateModal').on('click', function() {
                             $('#createAirportForm')[0].reset();
+                            initCountryCityDropdown();
                             showModal('#createAirportModal');
                         });
 
@@ -92,8 +93,8 @@
                                     $('#editAirportId').val(data.id);
                                     $('#edit_code').val(data.code);
                                     $('#edit_name').val(data.name);
-                                    $('#edit_city').val(data.city);
-                                    $('#edit_country').val(data.country);
+
+                                    initEditCountryCityDropdown(data.country, data.city);
                                 }, 100); // jeda 100ms agar modal dan input sudah ada di DOM
                             });
                         });

@@ -8,24 +8,27 @@
             <form id="editAirportForm">
                 <div class="mb-4">
                     <input type="hidden" id="editAirportId" name="id">
-                    <label for="code" class="block text-sm font-medium text-gray-700">Code</label>
+                    <label for="code" class="block text-sm font-medium text-gray-700">Kode</label>
                     <input type="text" name="code" id="edit_code"
                         class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
                 </div>
                 <div class="mb-4">
-                    <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                    <label for="name" class="block text-sm font-medium text-gray-700">Nama Bandara</label>
                     <input type="text" name="name" id="edit_name"
                         class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
                 </div>
                 <div class="mb-4">
-                    <label for="city" class="block text-sm font-medium text-gray-700">City</label>
-                    <input type="text" name="city" id="edit_city"
-                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
+                    <label class="block text-sm font-medium">Negara</label>
+                    <select name="country" id="editCountrySelect" class="w-full border p-2 rounded" required>
+                        <option selected hidden>Pilih Negara</option>
+                    </select>
                 </div>
+
                 <div class="mb-4">
-                    <label for="country" class="block text-sm font-medium text-gray-700">Country</label>
-                    <input type="text" name="country" id="edit_country"
-                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
+                    <label class="block text-sm font-medium">Kota</label>
+                    <select name="city" id="editCitySelect" class="w-full border p-2 rounded" required>
+                        <option value="">Pilih Kota (pilih negaranya dulu)</option>
+                    </select>
                 </div>
                 <div class="flex justify-end space-x-2">
                     <button id="closeEditModalButton" type="button"

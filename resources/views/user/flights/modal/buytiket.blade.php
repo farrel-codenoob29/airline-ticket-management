@@ -12,12 +12,24 @@
             </div>
 
             <div class="mb-4">
-                <label for="seat_number" class="block mb-2 text-sm font-medium text-gray-700">Pilih Kursi</label>
-                <select name="seat_number" id="seat_number" class="w-full border-gray-300 rounded-lg shadow-sm">
-                    <option selected hidden>Pilih Kursi</option>
-                </select>
-            </div>
+                <label class="block mb-2 text-sm font-medium text-gray-700">Pilih Kursi</label>
+                <input type="hidden" name="seat_number" id="seat_number_input">
 
+                <div id="seat-layout" class="grid grid-cols-6 gap-2">
+                    <!-- Kursi akan dirender via JavaScript -->
+                </div>
+
+                <!-- Tombol Pagination -->
+                <div class="flex items-center justify-between mt-4">
+                    <button id="prevPageBtn" type="button" class="text-sm text-blue-600 hover:underline"
+                        onclick="changeSeatPage(-1)">Previous</button>
+                    <span id="seatPageIndicator" class="text-sm text-gray-700">Halaman 1</span>
+                    <button id="nextPageBtn" type="button" class="text-sm text-blue-600 hover:underline"
+                        onclick="changeSeatPage(1)">Next</button>
+                </div>
+
+                <p id="selected-seat-text" class="mt-2 text-sm text-gray-600"></p>
+            </div>
             <div class="flex justify-between mt-6">
                 <button type="button" onclick="closeModal()"
                     class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">

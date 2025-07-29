@@ -38,7 +38,9 @@ class BookingController extends Controller
         $flightId = $request->flight_id;
         $seatNumber = $request->seat_number;
 
-        // Cek apakah kursi sudah diambil di penerbangan yang sama
+        $flight = Flight::findOrFail($flightId);
+
+        // Cek jika kursi sudah diambil (redundan tapi aman)
         $seatTaken = Booking::where('flight_id', $flightId)
             ->where('seat_number', $seatNumber)
             ->exists();
@@ -47,18 +49,25 @@ class BookingController extends Controller
             return back()->withErrors(['seat_number' => 'Kursi ini sudah dipesan. Silakan pilih kursi lain.'])->withInput();
         }
 
+        // Cek jika kapasitas masih tersedia
+        if ($flight->capacity <= 0) {
+            return back()->withErrors(['seat_number' => 'Penerbangan ini sudah penuh.'])->withInput();
+        }
+
         // Simpan booking
         Booking::create([
             'user_id' => auth()->id(),
             'flight_id' => $flightId,
             'passenger_name' => $request->passenger_name,
             'seat_number' => $seatNumber,
-            'status' => 'pending', // atau 'pending' sesuai kebutuhan
+            'status' => 'pending',
         ]);
+
+        // Kurangi kapasitas flight
+        $flight->decrement('capacity');
 
         return redirect()->route('user.bookings.index')->with('success', 'Tiket berhasil dipesan!');
     }
-
 
     public function getAvailableSeats(Flight $flight)
     {
@@ -78,19 +87,53 @@ class BookingController extends Controller
     public function availableSeats(Flight $flight)
     {
         $takenSeats = Booking::where('flight_id', $flight->id)->pluck('seat_number')->toArray();
-        $allSeats = [];
 
-        // Contoh pembuatan kursi A1 - Axx berdasarkan kapasitas
-        for ($i = 1; $i <= $flight->capacity; $i++) {
-            $seat = 'A' . $i;
-            if (!in_array($seat, $takenSeats)) {
-                $allSeats[] = $seat;
+        $seatSections = range('A', 'F');
+        $seatsPerRow = count($seatSections);
+        $totalRows = ceil($flight->capacity / $seatsPerRow);
+        $totalValidSeats = [];
+
+        for ($row = 1; $row <= $totalRows; $row++) {
+            foreach ($seatSections as $col) {
+                $seat = $col . $row;
+
+                if (count($totalValidSeats) >= $flight->capacity) {
+                    break 2;
+                }
+
+                $totalValidSeats[] = $seat;
             }
         }
 
-        return response()->json($allSeats);
+        // Bagi berdasarkan status
+        $available = array_values(array_diff($totalValidSeats, $takenSeats));
+
+        return response()->json([
+            'available' => $available,
+            'all' => $totalValidSeats
+        ]);
     }
 
+
+
+
+    public function destroy(Booking $booking)
+    {
+        if ($booking->user_id !== auth()->id()) {
+            abort(403, 'Tidak diizinkan.');
+        }
+
+        if ($booking->status !== 'pending') {
+            return back()->withErrors(['error' => 'Tiket tidak dapat dibatalkan karena sudah dikonfirmasi.']);
+        }
+
+        $flight = $booking->flight;
+        $flight->increment('capacity');
+
+        $booking->delete();
+
+        return back()->with('success', 'Tiket berhasil dibatalkan.');
+    }
 
 
 }

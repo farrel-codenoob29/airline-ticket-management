@@ -28,6 +28,21 @@ class BookingController extends Controller
         return back()->with('success', 'Status booking diperbarui.');
     }
 
+    public function destroy($id)
+    {
+        $booking = Booking::findOrFail($id);
+
+        // Kembalikan kursi jika ada seat dan flight
+        if ($booking->status === 'cancelled' && $booking->flight) {
+            $booking->flight->increment('capacity');
+        }
+
+        $booking->delete();
+
+        return redirect()->back()->with('success', 'Booking berhasil dihapus.');
+    }
+
+
     public function getTable(Request $request)
     {
         if ($request->ajax()) {
@@ -37,22 +52,38 @@ class BookingController extends Controller
                 ->addColumn('user', fn($booking) => $booking->user->email ?? '-')
                 ->addColumn('from', fn($booking) => $booking->flight->fromAirport->city)
                 ->addColumn('to', fn($booking) => $booking->flight->toAirport->city)
-                ->addColumn('status', fn($booking) => ucfirst($booking->status))
+
+                // Tambahkan warna untuk status
+                ->addColumn('status', function ($booking) {
+                    $statusClass = match ($booking->status) {
+                        'confirmed' => 'bg-green-100 text-green-700',
+                        'pending' => 'bg-yellow-100 text-yellow-700',
+                        'cancelled' => 'bg-red-100 text-red-700',
+                        default => 'bg-gray-100 text-gray-700',
+                    };
+
+                    return '<span class="px-2 py-1 rounded text-sm font-semibold ' . $statusClass . '">'
+                        . ucfirst($booking->status) . '</span>';
+                })
+
+                // Tombol aksi
                 ->addColumn('status_action', function ($booking) {
                     $status = strtolower(trim($booking->status));
                     $buttons = '<div class="flex space-x-2">';
 
                     if ($status === 'pending') {
-                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Confirmed?\')">
-                    ' . csrf_field() . method_field('PATCH') . '
+                        // Confirm
+                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Confirmed?\')">'
+                            . csrf_field() . method_field('PATCH') . '
                     <input type="hidden" name="status" value="confirmed">
                     <button type="submit" class="px-2 py-1 text-xs rounded bg-green-500 text-white">
                         Confirm
                     </button>
                 </form>';
 
-                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Cancelled?\')">
-                    ' . csrf_field() . method_field('PATCH') . '
+                        // Cancel
+                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Cancelled?\')">'
+                            . csrf_field() . method_field('PATCH') . '
                     <input type="hidden" name="status" value="cancelled">
                     <button type="submit" class="px-2 py-1 text-xs rounded bg-red-500 text-white">
                         Cancel
@@ -60,14 +91,25 @@ class BookingController extends Controller
                 </form>';
                     }
 
+                    if ($status === 'cancelled') {
+                        // Tombol Hapus
+                        $buttons .= '<form method="POST" action="' . route('admin.bookings.destroy', $booking->id) . '" onsubmit="return confirm(\'Yakin ingin menghapus booking ini?\')">'
+                            . csrf_field() . method_field('DELETE') . '
+                    <button type="submit" class="px-2 py-1 text-xs rounded bg-red-500 text-white">
+                        Delete
+                    </button>
+                </form>';
+                    }
+
                     $buttons .= '</div>';
                     return $buttons;
                 })
-                ->rawColumns(['status_action']) // penting untuk render HTML
+
+                ->rawColumns(['status', 'status_action']) // render HTML
                 ->make(true);
         }
 
         abort(403);
-    }
 
+    }
 }
