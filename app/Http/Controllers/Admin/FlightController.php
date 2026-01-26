@@ -153,10 +153,12 @@ class FlightController extends Controller
                 'from_airport' => [
                     'name' => optional($flight->fromAirport)->name,
                     'code' => optional($flight->fromAirport)->code,
+                    'city' => optional($flight->fromAirport)->city,
                 ],
                 'to_airport' => [
                     'name' => optional($flight->toAirport)->name,
                     'code' => optional($flight->toAirport)->code,
+                    'city' => optional($flight->toAirport)->city,
                 ],
             ]);
         } catch (\Throwable $e) {
