@@ -73,8 +73,16 @@
                 <p class="text-base font-semibold">{{ $booking->passenger_name }}</p>
             </div>
             <div>
+                <h5 class="text-sm text-gray-500 font-medium">Kelas Tiket</h5>
+                <p class="text-base font-semibold">{{ ucfirst(str_replace('_', ' ', $booking->ticket_class)) }}</p>
+            </div>
+            <div>
                 <h5 class="text-sm text-gray-500 font-medium">Nomor Kursi</h5>
                 <p class="text-base font-semibold">{{ $booking->seat_number ?? '-' }}</p>
+            </div>
+            <div>
+                <h5 class="text-sm text-gray-500 font-medium">Total Harga</h5>
+                <p class="text-base font-semibold">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</p>
             </div>
         </div>
 

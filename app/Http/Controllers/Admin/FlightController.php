@@ -139,6 +139,7 @@ class FlightController extends Controller
                 'departure_time' => Carbon::parse($flight->departure_time)->format('H:i A'),
                 'arrival_date' => Carbon::parse($flight->arrival_time)->format('d F Y'),
                 'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
+                'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
                 'capacity' => optional($flight->airline)->total_capacity ?? 0,
                 'price_economy' => $flight->price_economy,
                 'price_business' => $flight->price_business,

@@ -27,6 +27,8 @@
                 <div id="seat-layout" class="grid grid-cols-6 gap-2">
                     <!-- Kursi akan dirender via JavaScript -->
                 </div>
+                <!-- Info Kapasitas -->
+                <p id="seat-capacity-info" class="text-xs text-center text-gray-500 mt-2 font-medium"></p>
 
                 <!-- Tombol Pagination -->
                 <div class="flex items-center justify-between mt-4">

@@ -15,12 +15,14 @@
                         @foreach ($flights as $flight)
                             <div class="flex justify-between items-center border rounded-lg shadow p-4 bg-white">
                                 <div>
-                                    <h2 class="text-lg font-semibold">{{ $flight->airline }} - {{ $flight->flight_code }}
+                                    <h2 class="text-lg font-semibold">{{ $flight->airline->name }} -
+                                        {{ $flight->flight_code }}
                                     </h2>
                                     <p class="text-sm text-gray-600">
                                         {{ $flight->fromAirport->city }} ({{ $flight->fromAirport->code }}) →
-                                        {{ $flight->toAirport->city }} ({{ $flight->toAirport->code }}) | Kapasitas :
-                                        {{ $flight->capacity }}
+                                        {{ $flight->toAirport->city }} ({{ $flight->toAirport->code }}) | Total
+                                        Kapasitas :
+                                        {{ $flight->airline->total_capacity ?? '-' }}
                                     </p>
                                 </div>
 
@@ -50,9 +52,10 @@
             @push('scripts')
                 <script>
                     let currentPage = 1;
-                    let bookedSeats = [];
-                    let seatsPerPage = 5;
-                    let availableSeats = [];
+                    let seatsPerPage = 30; // Show more seats per page
+                    let allSeats = []; // Contains objects {code, class, available}
+                    let currentClass = 'economy';
+                    let capacities = {};
 
                     function openModal(flightId) {
                         const modal = document.getElementById('bookingModal');
@@ -60,6 +63,7 @@
                         const seatInput = document.getElementById('seat_number_input');
                         const seatLayout = document.getElementById('seat-layout');
                         const selectedSeatText = document.getElementById('selected-seat-text');
+                        const ticketClassSelect = document.getElementById('ticket_class');
 
                         flightInput.value = flightId;
                         seatInput.value = '';
@@ -68,20 +72,45 @@
                         modal.classList.remove('hidden');
                         modal.classList.add('flex');
 
-                        currentPage = 1; // reset page saat buka modal baru
+                        // Reset selection
+                        if (ticketClassSelect) {
+                            ticketClassSelect.value = 'economy';
+                            currentClass = 'economy';
+                        }
+
+                        currentPage = 1;
 
                         fetch(`/user/bookings/available-seats/${flightId}`)
                             .then(response => response.json())
                             .then(data => {
-                                availableSeats = data.available;
-                                bookedSeats = data.all.filter(seat => !data.available.includes(seat));
-                                allSeats = data.all;
+                                allSeats = data.seats;
+                                capacities = data.capacities;
                                 renderSeatPage();
+                                updateCapacityInfo();
                             })
                             .catch(error => {
                                 console.error("Gagal memuat kursi kosong:", error);
                                 seatLayout.innerHTML = '<p class="text-sm text-red-500 col-span-6">Gagal memuat kursi</p>';
                             });
+                    }
+
+                    // Listener for class change
+                    document.getElementById('ticket_class')?.addEventListener('change', function(e) {
+                        currentClass = e.target.value;
+                        currentPage = 1;
+                        seatInput = document.getElementById('seat_number_input');
+                        seatInput.value = ''; // Reset seat selection on class change
+                        document.getElementById('selected-seat-text').innerText = 'Belum ada kursi dipilih.';
+                        renderSeatPage();
+                        updateCapacityInfo();
+                    });
+
+                    function updateCapacityInfo() {
+                        const infoDiv = document.getElementById('seat-capacity-info');
+                        if (infoDiv && capacities[currentClass] !== undefined) {
+                            infoDiv.innerText =
+                                `Total Kursi ${currentClass.replace('_', ' ').toUpperCase()}: ${capacities[currentClass]}`;
+                        }
                     }
 
                     function renderSeatPage() {
@@ -92,56 +121,64 @@
 
                         seatLayout.innerHTML = '';
 
-                        const allSeatLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
-                        const seatsPerRow = allSeatLetters.length;
-                        const totalRows = Math.ceil(allSeats.length / seatsPerRow);
+                        // Filter seats by class
+                        const filteredSeats = allSeats.filter(s => s.class === currentClass);
 
-                        const totalPages = Math.ceil(totalRows / seatsPerPage);
-                        const startRow = (currentPage - 1) * seatsPerPage + 1;
-                        const endRow = Math.min(currentPage * seatsPerPage, totalRows);
-
-                        for (let row = startRow; row <= endRow; row++) {
-                            for (let col of allSeatLetters) {
-                                const seatCode = col + row;
-                                if (!allSeats.includes(seatCode)) continue; // skip jika melebihi kapasitas
-
-                                const isAvailable = availableSeats.includes(seatCode);
-                                const seatBtn = document.createElement('button');
-                                seatBtn.type = 'button';
-                                seatBtn.innerText = seatCode;
-
-                                seatBtn.className = 'text-sm rounded w-10 h-10 border font-semibold mx-1 my-1 ' +
-                                    (isAvailable ? 'bg-green-100 hover:bg-green-200' : 'bg-gray-300 cursor-not-allowed');
-
-                                seatBtn.disabled = !isAvailable;
-
-                                if (isAvailable) {
-                                    seatBtn.addEventListener('click', () => {
-                                        seatInput.value = seatCode;
-                                        selectedSeatText.innerText = `Kursi terpilih: ${seatCode}`;
-
-                                        document.querySelectorAll('#seat-layout button').forEach(btn => {
-                                            if (!btn.disabled) btn.classList.remove('ring', 'ring-blue-500');
-                                        });
-
-                                        seatBtn.classList.add('ring', 'ring-blue-500');
-                                    });
-                                }
-
-                                seatLayout.appendChild(seatBtn);
-                            }
+                        if (filteredSeats.length === 0) {
+                            seatLayout.innerHTML = '<p class="text-sm text-gray-500 col-span-6">Tidak ada kursi untuk kelas ini.</p>';
+                            pageIndicator.innerText = '';
+                            document.getElementById('prevPageBtn').disabled = true;
+                            document.getElementById('nextPageBtn').disabled = true;
+                            return;
                         }
+
+                        const totalPages = Math.ceil(filteredSeats.length / seatsPerPage);
+                        const start = (currentPage - 1) * seatsPerPage;
+                        const end = Math.min(start + seatsPerPage, filteredSeats.length);
+                        const seatsToShow = filteredSeats.slice(start, end);
+
+                        seatsToShow.forEach(seat => {
+                            const seatBtn = document.createElement('button');
+                            seatBtn.type = 'button';
+                            seatBtn.innerText = seat.code;
+
+                            let colorClass = 'bg-gray-300 cursor-not-allowed';
+                            if (seat.available) {
+                                if (seat.class === 'first_class') colorClass =
+                                    'bg-purple-100 hover:bg-purple-200 text-purple-700 border-purple-300';
+                                else if (seat.class === 'business') colorClass =
+                                    'bg-blue-100 hover:bg-blue-200 text-blue-700 border-blue-300';
+                                else colorClass = 'bg-green-100 hover:bg-green-200 text-green-700 border-green-300';
+                            }
+
+                            seatBtn.className = `text-sm rounded w-10 h-10 border font-semibold mx-1 my-1 ${colorClass}`;
+                            seatBtn.disabled = !seat.available;
+
+                            if (seat.available) {
+                                seatBtn.addEventListener('click', () => {
+                                    seatInput.value = seat.code;
+                                    selectedSeatText.innerText =
+                                        `Kursi terpilih: ${seat.code} (${seat.class.replace('_', ' ')})`;
+
+                                    document.querySelectorAll('#seat-layout button').forEach(btn => {
+                                        if (!btn.disabled) btn.classList.remove('ring', 'ring-2',
+                                            'ring-offset-1', 'ring-black');
+                                    });
+
+                                    seatBtn.classList.add('ring', 'ring-2', 'ring-offset-1', 'ring-black');
+                                });
+                            }
+                            seatLayout.appendChild(seatBtn);
+                        });
 
                         pageIndicator.innerText = `Halaman ${currentPage} dari ${totalPages}`;
                         document.getElementById('prevPageBtn').disabled = currentPage === 1;
                         document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
                     }
 
-
                     function changeSeatPage(direction) {
-                        const maxRow = Math.max(...availableSeats.map(seat => parseInt(seat.slice(1)))) || 1;
-                        const totalPages = Math.ceil(maxRow / seatsPerPage);
-
+                        const filteredSeats = allSeats.filter(s => s.class === currentClass);
+                        const totalPages = Math.ceil(filteredSeats.length / seatsPerPage);
                         currentPage = Math.max(1, Math.min(currentPage + direction, totalPages));
                         renderSeatPage();
                     }
@@ -203,7 +240,7 @@
                                         </div>
 
                                         <div>
-                                            <p class="font-semibold">Kapasitas Kursi</p>
+                                            <p class="font-semibold">Total Kapasitas</p>
                                             <p>${flight.capacity} kursi</p>
                                         </div>
                                         </div>

@@ -104,31 +104,45 @@ class BookingController extends Controller
     public function availableSeats(Flight $flight)
     {
         $takenSeats = Booking::where('flight_id', $flight->id)->pluck('seat_number')->toArray();
-        $capacity = $flight->airline->total_capacity; // Use airline capacity
+        $airline = $flight->airline;
+
+        $capacities = [
+            'first_class' => $airline->capacity_first_class ?? 0,
+            'business' => $airline->capacity_business ?? 0,
+            'economy' => $airline->capacity_economy ?? 0,
+        ];
 
         $seatSections = range('A', 'F');
         $seatsPerRow = count($seatSections);
-        $totalRows = ceil($capacity / $seatsPerRow);
-        $totalValidSeats = [];
+        
+        $allSeats = [];
+        $currentRow = 1;
 
-        for ($row = 1; $row <= $totalRows; $row++) {
-            foreach ($seatSections as $col) {
-                $seat = $col . $row;
+        foreach ($capacities as $class => $cap) {
+            if ($cap <= 0) continue;
 
-                if (count($totalValidSeats) >= $capacity) {
-                    break 2;
+            $rowsForClass = ceil($cap / $seatsPerRow);
+            $generatedCount = 0;
+
+            for ($i = 0; $i < $rowsForClass; $i++) {
+                foreach ($seatSections as $col) {
+                    if ($generatedCount >= $cap) break;
+
+                    $seatCode = $col . $currentRow;
+                    $allSeats[] = [
+                        'code' => $seatCode,
+                        'class' => $class,
+                        'available' => !in_array($seatCode, $takenSeats),
+                    ];
+                    $generatedCount++;
                 }
-
-                $totalValidSeats[] = $seat;
+                $currentRow++;
             }
         }
 
-        // Bagi berdasarkan status
-        $available = array_values(array_diff($totalValidSeats, $takenSeats));
-
         return response()->json([
-            'available' => $available,
-            'all' => $totalValidSeats
+            'seats' => $allSeats,
+            'capacities' => $capacities
         ]);
     }
 
