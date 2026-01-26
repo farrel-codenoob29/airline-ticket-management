@@ -40,7 +40,10 @@
                                 {{ __('List Penerbangan') }}
                             </x-nav-link>
                             <x-nav-link :href="route('user.bookings.index')" :active="request()->routeIs('user.bookings.index')">
-                                {{ __('Tiket saya') }}
+                                {{ __('Tiket Saya') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('user.payment.history')" :active="request()->routeIs('user.payment.history')">
+                                {{ __('Riwayat Transaksi') }}
                             </x-nav-link>
                         @endif
                     @endif
@@ -124,6 +127,9 @@
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('user.bookings.index')" :active="request()->routeIs('user.bookings.index')">
                         {{ __('Tiket Saya') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('user.payment.history')" :active="request()->routeIs('user.payment.history')">
+                        {{ __('Riwayat Transaksi') }}
                     </x-responsive-nav-link>
                 @endif
             @endif

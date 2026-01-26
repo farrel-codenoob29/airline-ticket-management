@@ -18,6 +18,10 @@ class Booking extends Model
         'passenger_email',
         'seat_number',
         'status',
+        'payment_status',
+        'payment_method',
+        'payment_proof',
+        'payment_expires_at',
         'ticket_class',
         'total_price',
     ];

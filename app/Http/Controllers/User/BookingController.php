@@ -109,11 +109,13 @@ class BookingController extends Controller
                 'seat_number' => $seat,
                 'ticket_class' => $request->ticket_class,
                 'total_price' => $unitPrice, // Price per ticket
-                'status' => 'pending'
+                'status' => 'pending', // Pending confirmation
+                'payment_status' => 'waiting_payment',
+                'payment_expires_at' => \Carbon\Carbon::now()->addHour(),
             ]);
         }
 
-        return redirect()->route('user.bookings.index')->with('success', 'Booking berhasil! Kode: ' . $bookingCode);
+        return redirect()->route('user.payment.index', $bookingCode)->with('success', 'Booking berhasil! Silakan selesaikan pembayaran.');
     }
 
     // public function getAvailableSeats(Flight $flight) ... Removed or updated if needed. 

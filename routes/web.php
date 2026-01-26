@@ -97,6 +97,14 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/available-seats/{flight}', 'availableSeats')->name('bookings.available-seats');
                 Route::delete('/{booking}', 'destroy')->name('bookings.destroy');
             });
+
+            // Payment Routes
+            Route::controller(\App\Http\Controllers\User\PaymentController::class)->prefix('payment')->name('payment.')->group(function () {
+                Route::get('/history', 'history')->name('history');
+                Route::get('/{bookingCode}', 'index')->name('index');
+                Route::post('/{bookingCode}/method', 'updateMethod')->name('update_method');
+                Route::post('/{bookingCode}/upload', 'uploadProof')->name('upload');
+            });
         });
     });
 

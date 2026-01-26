@@ -40,10 +40,17 @@
 
                                     <p class="text-sm mt-2">
                                         <strong>Status:</strong>
-                                        <span
-                                            class="@if ($booking->status == 'confirmed') text-green-600 @elseif($booking->status == 'cancelled') text-red-600 @else text-yellow-600 @endif">
-                                            {{ ucfirst($booking->status) }}
-                                        </span>
+                                        @if ($booking->status == 'confirmed')
+                                            <span class="text-green-600 font-bold">Confirmed</span>
+                                        @elseif($booking->status == 'cancelled')
+                                            <span class="text-red-600 font-bold">Ditolak / Cancelled</span>
+                                        @elseif($booking->payment_status == 'waiting_payment')
+                                            <span class="text-red-500 font-bold">Menunggu Pembayaran</span>
+                                        @elseif($booking->payment_status == 'pending_verification')
+                                            <span class="text-yellow-600 font-bold">Verifikasi Admin</span>
+                                        @else
+                                            <span class="text-gray-500">{{ ucfirst($booking->status) }}</span>
+                                        @endif
                                     </p>
                                 </div>
 
@@ -53,7 +60,14 @@
                                         Detail
                                     </button>
 
-                                    @if ($booking->status === 'pending')
+                                    @if ($booking->payment_status == 'waiting_payment')
+                                        <a href="{{ route('user.payment.index', $booking->booking_code) }}"
+                                            class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded">
+                                            Bayar Sekarang
+                                        </a>
+                                    @endif
+
+                                    @if ($booking->status === 'pending' && $booking->payment_status == 'waiting_payment')
                                         <form action="{{ route('user.bookings.destroy', $booking->id) }}"
                                             method="POST"
                                             onsubmit="return confirm('Yakin ingin membatalkan tiket ini?')">

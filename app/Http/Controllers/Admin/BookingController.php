@@ -71,41 +71,58 @@ class BookingController extends Controller
 
                 // Tambahkan warna untuk status
                 ->addColumn('status', function ($booking) {
-                    $statusClass = match ($booking->status) {
-                        'confirmed' => 'bg-green-100 text-green-700',
-                        'pending' => 'bg-yellow-100 text-yellow-700',
-                        'cancelled' => 'bg-red-100 text-red-700',
-                        default => 'bg-gray-100 text-gray-700',
-                    };
+                    $statusText = ucfirst($booking->status);
+                    
+                    if($booking->payment_status == 'pending_verification') {
+                         $statusText = 'Verifikasi Admin';
+                         $statusClass = 'bg-blue-100 text-blue-700';
+                    } elseif ($booking->payment_status == 'waiting_payment') {
+                         $statusText = 'Waiting Payment';
+                         $statusClass = 'bg-yellow-100 text-yellow-700';
+                    } elseif ($booking->status == 'confirmed') {
+                         $statusClass = 'bg-green-100 text-green-700';
+                    } else {
+                         $statusClass = 'bg-gray-100 text-gray-700';
+                    }
 
                     return '<span class="px-2 py-1 rounded text-sm font-semibold ' . $statusClass . '">'
-                        . ucfirst($booking->status) . '</span>';
+                        . $statusText . '</span>';
+                })
+                
+                ->addColumn('payment_proof', function($booking) {
+                    if($booking->payment_proof) {
+                        return '<a href="'. asset('storage/' . $booking->payment_proof) .'" target="_blank" class="text-blue-600 hover:underline">Lihat Bukti</a>';
+                    }
+                    return '-';
                 })
 
                 // Tombol aksi
                 ->addColumn('status_action', function ($booking) {
                     $status = strtolower(trim($booking->status));
+                    $paymentStatus = $booking->payment_status;
+                    
                     $buttons = '<div class="flex space-x-2 items-center">';
 
                     // Detail Button
                     $buttons .= '<button class="viewDetailBtn px-2 py-1 text-xs rounded bg-blue-500 text-white hover:bg-blue-600" data-id="' . $booking->id . '">Detail</button>';
  
-                    if ($status === 'pending') {
-                        // Confirm
-                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Confirmed?\')">'
+                    // Only show actions if Payment Proof is uploaded (Pending Verification)
+                    if ($status === 'pending' && $paymentStatus === 'pending_verification') {
+                        // Confirm (Verification)
+                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Verifikasi pembayaran dan konfirmasi?\')">'
                             . csrf_field() . method_field('PATCH') . '
                     <input type="hidden" name="status" value="confirmed">
                     <button type="submit" class="px-2 py-1 text-xs rounded bg-green-500 text-white">
-                        Confirm
+                        Verifikasi
                     </button>
                 </form>';
 
-                        // Cancel
-                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Cancelled?\')">'
+                        // Cancel (Reject)
+                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Tolak dan batalkan booking?\')">'
                             . csrf_field() . method_field('PATCH') . '
                     <input type="hidden" name="status" value="cancelled">
                     <button type="submit" class="px-2 py-1 text-xs rounded bg-red-500 text-white">
-                        Cancel
+                        Tolak
                     </button>
                 </form>';
                     }
@@ -124,7 +141,7 @@ class BookingController extends Controller
                     return $buttons;
                 })
 
-                ->rawColumns(['status', 'status_action']) // render HTML
+                ->rawColumns(['status', 'payment_proof', 'status_action']) // render HTML
                 ->make(true);
         }
 

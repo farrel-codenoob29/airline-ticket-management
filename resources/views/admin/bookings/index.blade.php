@@ -17,6 +17,7 @@
                             <th>Ke</th>
                             <th>Tipe Tiket</th>
                             <th>Harga Tiket</th>
+                            <th>Bukti Bayar</th>
                             <th>Status</th>
                             <th>Aksi</th>
                         </tr>
@@ -56,6 +57,12 @@
                         {
                             data: 'total_price',
                             name: 'total_price'
+                        },
+                        {
+                            data: 'payment_proof',
+                            name: 'payment_proof',
+                            orderable: false,
+                            searchable: false
                         },
                         {
                             data: 'status',
