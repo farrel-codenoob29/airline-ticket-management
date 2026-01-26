@@ -27,6 +27,7 @@ class BookingController extends Controller
         $request->validate([
             'flight_id' => 'required|exists:flights,id',
             'passenger_name' => 'required|string|max:255',
+            'ticket_class' => 'required|in:economy,business,first_class',
             'seat_number' => [
                 'required',
                 Rule::unique('bookings')->where(function ($query) use ($request) {
@@ -37,8 +38,9 @@ class BookingController extends Controller
 
         $flightId = $request->flight_id;
         $seatNumber = $request->seat_number;
+        $ticketClass = $request->ticket_class;
 
-        $flight = Flight::findOrFail($flightId);
+        $flight = Flight::with('airline')->findOrFail($flightId);
 
         // Cek jika kursi sudah diambil (redundan tapi aman)
         $seatTaken = Booking::where('flight_id', $flightId)
@@ -49,10 +51,21 @@ class BookingController extends Controller
             return back()->withErrors(['seat_number' => 'Kursi ini sudah dipesan. Silakan pilih kursi lain.'])->withInput();
         }
 
-        // Cek jika kapasitas masih tersedia
-        if ($flight->capacity <= 0) {
-            return back()->withErrors(['seat_number' => 'Penerbangan ini sudah penuh.'])->withInput();
+        // Cek kapasitas per kelas
+        $bookedInClass = Booking::where('flight_id', $flightId)
+            ->where('ticket_class', $ticketClass)
+            ->count();
+            
+        $capacityColumn = 'capacity_' . $ticketClass;
+        $maxCapacity = $flight->airline->$capacityColumn;
+
+        if ($bookedInClass >= $maxCapacity) {
+             return back()->withErrors(['ticket_class' => 'Kuota tiket untuk kelas ' . ucfirst($ticketClass) . ' sudah habis.'])->withInput();
         }
+
+        // Tentukan harga berdasarkan kelas
+        $priceColumn = 'price_' . $ticketClass;
+        $totalPrice = $flight->$priceColumn;
 
         // Simpan booking
         Booking::create([
@@ -61,19 +74,23 @@ class BookingController extends Controller
             'passenger_name' => $request->passenger_name,
             'seat_number' => $seatNumber,
             'status' => 'pending',
+            'ticket_class' => $ticketClass,
+            'total_price' => $totalPrice, 
         ]);
-
-        // Kurangi kapasitas flight
-        $flight->decrement('capacity');
 
         return redirect()->route('user.bookings.index')->with('success', 'Tiket berhasil dipesan!');
     }
 
+    // public function getAvailableSeats(Flight $flight) ... Removed or updated if needed. 
+    // It seems 'availableSeats' is the main one used by frontend (based on route names usually).
+    // Let's check routes. 'bookings.seats' points to getAvailableSeats, 'bookings.available-seats' points to availableSeats.
+    // I should update this one too just in case.
     public function getAvailableSeats(Flight $flight)
     {
         $bookedSeats = $flight->bookings()->pluck('seat_number')->toArray();
+        $capacity = $flight->airline->total_capacity;
 
-        $allSeats = collect(range(1, $flight->capacity))->map(function ($num) {
+        $allSeats = collect(range(1, $capacity))->map(function ($num) {
             return 'A' . $num;
         });
 
@@ -87,17 +104,18 @@ class BookingController extends Controller
     public function availableSeats(Flight $flight)
     {
         $takenSeats = Booking::where('flight_id', $flight->id)->pluck('seat_number')->toArray();
+        $capacity = $flight->airline->total_capacity; // Use airline capacity
 
         $seatSections = range('A', 'F');
         $seatsPerRow = count($seatSections);
-        $totalRows = ceil($flight->capacity / $seatsPerRow);
+        $totalRows = ceil($capacity / $seatsPerRow);
         $totalValidSeats = [];
 
         for ($row = 1; $row <= $totalRows; $row++) {
             foreach ($seatSections as $col) {
                 $seat = $col . $row;
 
-                if (count($totalValidSeats) >= $flight->capacity) {
+                if (count($totalValidSeats) >= $capacity) {
                     break 2;
                 }
 
@@ -127,8 +145,8 @@ class BookingController extends Controller
             return back()->withErrors(['error' => 'Tiket tidak dapat dibatalkan karena sudah dikonfirmasi.']);
         }
 
-        $flight = $booking->flight;
-        $flight->increment('capacity');
+        // $flight = $booking->flight;
+        // $flight->increment('capacity'); // Removed
 
         $booking->delete();
 

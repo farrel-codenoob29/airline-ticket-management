@@ -44,8 +44,9 @@ Route::middleware(['auth'])->group(function () {
             Route::controller(AdminBookingController::class)->group(function () {
                 Route::get('/', 'index')->name('bookings.index');
                 Route::get('/table', 'getTable')->name('bookings.table');
+                Route::get('/{id}/show', 'show')->name('bookings.show');
                 Route::patch('/{booking}/status', 'updateStatus')->name('bookings.updateStatus');
-                Route::delete('/bookings/{booking}', 'destroy')->name('bookings.destroy');
+                Route::delete('/{booking}', 'destroy')->name('bookings.destroy');
             });
         });
 
@@ -92,8 +93,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/store', 'store')->name('bookings.store');
                 Route::get('/seats/{flight}', 'getAvailableSeats')->name('bookings.seats');
                 Route::get('/available-seats/{flight}', 'availableSeats')->name('bookings.available-seats');
-                Route::delete('/bookings/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
-                Route::delete('/bookings/{booking}', 'destroy')->name('bookings.destroy');
+                Route::delete('/{booking}', 'destroy')->name('bookings.destroy');
             });
         });
     });

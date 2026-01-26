@@ -12,6 +12,15 @@
             </div>
 
             <div class="mb-4">
+                <label for="ticket_class" class="block text-sm font-medium">Kelas Tiket</label>
+                <select name="ticket_class" id="ticket_class" class="w-full border rounded p-2" required>
+                    <option value="economy">Economy</option>
+                    <option value="business">Business</option>
+                    <option value="first_class">First Class</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
                 <label class="block mb-2 text-sm font-medium text-gray-700">Pilih Kursi</label>
                 <input type="hidden" name="seat_number" id="seat_number_input">
 

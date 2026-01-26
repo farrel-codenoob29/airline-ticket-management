@@ -33,15 +33,29 @@ class BookingController extends Controller
         $booking = Booking::findOrFail($id);
 
         // Kembalikan kursi jika ada seat dan flight
-        if ($booking->status === 'cancelled' && $booking->flight) {
-            $booking->flight->increment('capacity');
-        }
+        // if ($booking->status === 'cancelled' && $booking->flight) {
+        //     $booking->flight->increment('capacity');
+        // }
 
         $booking->delete();
 
         return redirect()->back()->with('success', 'Booking berhasil dihapus.');
     }
 
+
+    public function show($id)
+    {
+        $booking = Booking::with(['user', 'flight.airline', 'flight.fromAirport', 'flight.toAirport'])->findOrFail($id);
+        
+        return response()->json([
+            'passenger_name' => $booking->passenger_name,
+            'airline' => optional($booking->flight->airline)->name,
+            'flight_code' => $booking->flight->flight_code,
+            'class' => ucfirst(str_replace('_', ' ', $booking->ticket_class)),
+            'seat_number' => $booking->seat_number,
+            'status' => ucfirst($booking->status),
+        ]);
+    }
 
     public function getTable(Request $request)
     {
@@ -71,8 +85,11 @@ class BookingController extends Controller
                 // Tombol aksi
                 ->addColumn('status_action', function ($booking) {
                     $status = strtolower(trim($booking->status));
-                    $buttons = '<div class="flex space-x-2">';
+                    $buttons = '<div class="flex space-x-2 items-center">';
 
+                    // Detail Button
+                    $buttons .= '<button class="viewDetailBtn px-2 py-1 text-xs rounded bg-blue-500 text-white hover:bg-blue-600" data-id="' . $booking->id . '">Detail</button>';
+ 
                     if ($status === 'pending') {
                         // Confirm
                         $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Ubah status menjadi Confirmed?\')">'
