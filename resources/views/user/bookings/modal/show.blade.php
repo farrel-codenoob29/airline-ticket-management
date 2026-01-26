@@ -90,12 +90,25 @@
 
         <!-- Status -->
         <div class="text-center mb-4">
-            <span
-                class="inline-block px-4 py-1 rounded-full text-sm font-medium
-                @if ($booking->status == 'confirmed') bg-green-100 text-green-600
-                @elseif($booking->status == 'cancelled') bg-red-100 text-red-600
-                @else bg-yellow-100 text-yellow-600 @endif">
-                Status: {{ ucfirst($booking->status) }}
+            @php
+                $statusText = ucfirst($booking->status);
+                $statusClass = 'bg-gray-100 text-gray-600';
+
+                if ($booking->status == 'confirmed') {
+                    $statusClass = 'bg-green-100 text-green-600';
+                } elseif ($booking->status == 'cancelled') {
+                    $statusClass = 'bg-red-100 text-red-600';
+                    $statusText = 'Ditolak / Cancelled';
+                } elseif ($booking->payment_status == 'waiting_payment') {
+                    $statusClass = 'bg-red-100 text-red-600';
+                    $statusText = 'Menunggu Pembayaran';
+                } elseif ($booking->payment_status == 'pending_verification') {
+                    $statusClass = 'bg-yellow-100 text-yellow-600';
+                    $statusText = 'Verifikasi Admin';
+                }
+            @endphp
+            <span class="inline-block px-4 py-1 rounded-full text-sm font-medium {{ $statusClass }}">
+                Status: {{ $statusText }}
             </span>
         </div>
 

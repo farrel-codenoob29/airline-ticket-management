@@ -64,6 +64,7 @@ class PaymentController extends Controller
     {
         $request->validate([
             'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'payment_method' => 'required|in:retail,transfer_bank',
         ]);
 
         if ($request->hasFile('payment_proof')) {
@@ -71,6 +72,7 @@ class PaymentController extends Controller
 
             Booking::where('booking_code', $bookingCode)->update([
                 'payment_proof' => $path,
+                'payment_method' => $request->payment_method,
                 'payment_status' => 'pending_verification', // User uploaded proof
             ]);
 

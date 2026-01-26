@@ -126,6 +126,7 @@
                             <form action="{{ route('user.payment.upload', $bookingCode) }}" method="POST"
                                 enctype="multipart/form-data">
                                 @csrf
+                                <input type="hidden" name="payment_method" id="selected_payment_method" value="retail">
                                 <div class="mb-4">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Bukti Bayar
                                         (Foto/Screenshot)</label>
@@ -156,7 +157,8 @@
                             <h3 class="text-xl font-bold text-gray-800 mb-2">Verifikasi Sedang Diproses</h3>
                             <p class="text-gray-600">Terima kasih telah melakukan pembayaran. Admin kami sedang
                                 memverifikasi bukti pembayaran Anda. Status akan berubah menjadi
-                                <strong>Confirmed</strong> setelah diverifikasi.</p>
+                                <strong>Confirmed</strong> setelah diverifikasi.
+                            </p>
                             <a href="{{ route('user.bookings.index') }}"
                                 class="inline-block mt-6 text-indigo-600 hover:underline">Kembali ke Tiket Saya</a>
                         </div>
@@ -200,7 +202,7 @@
                 }
 
                 const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (100 * 60 *
-                60)); // Logic typo here? 1000 * 60 * 60 is hour
+                    60)); // Logic typo here? 1000 * 60 * 60 is hour
                 const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                 const s = Math.floor((distance % (1000 * 60)) / 1000);
@@ -224,7 +226,12 @@
                 activeTab.classList.remove('border-transparent', 'text-gray-500');
                 activeTab.classList.add('border-indigo-600', 'text-indigo-600');
 
-                // Optional: Save preference via AJAX if needed
+                // Update hidden input for form submission
+                const methodMap = {
+                    'retail': 'retail',
+                    'bank': 'transfer_bank'
+                };
+                document.getElementById('selected_payment_method').value = methodMap[tab];
             }
 
             function copyToClipboard(text) {

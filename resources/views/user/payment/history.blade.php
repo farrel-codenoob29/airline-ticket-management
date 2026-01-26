@@ -91,10 +91,14 @@
                                                 <a href="{{ route('user.payment.index', $booking->booking_code) }}"
                                                     class="text-blue-600 hover:text-blue-900 font-bold text-xs">Lihat</a>
                                             @else
-                                                <a href="{{ route('user.payment.index', $booking->booking_code) }}"
-                                                    class="text-gray-500 hover:text-gray-900 text-xs">Detail</a>
+                                                <button onclick="openModal({{ $booking->id }})"
+                                                    class="text-gray-500 hover:text-gray-900 text-xs">
+                                                    Detail
+                                                </button>
                                             @endif
                                         </td>
+                                        {{-- Modal --}}
+                                        @include('user.bookings.modal.show', ['booking' => $booking])
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -104,4 +108,16 @@
             </div>
         </div>
     </div>
+    </div>
+
+    {{-- Modal script --}}
+    <script>
+        function openModal(id) {
+            document.getElementById('modal-' + id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById('modal-' + id).classList.add('hidden');
+        }
+    </script>
 </x-app-layout>
