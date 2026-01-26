@@ -7,7 +7,8 @@
             @csrf
             <div class="mb-3">
                 <label class="block text-sm font-medium">Kode Penerbangan</label>
-                <input type="text" name="flight_code" placeholder="AB001" class="w-full px-3 py-2 border rounded" maxlength="5" required>
+                <input type="text" name="flight_code" placeholder="AB001" class="w-full px-3 py-2 border rounded"
+                    maxlength="5" required>
             </div>
             <div class="mb-3">
                 <label class="block text-sm font-medium">Maskapai</label>
@@ -42,6 +43,25 @@
             <div class="mb-3">
                 <label class="block text-sm font-medium">Kapasitas</label>
                 <input type="number" name="capacity" min="1" class="w-full px-3 py-2 border rounded" required>
+            </div>
+
+            <h3 class="font-semibold mb-2 mt-4 text-gray-700">Harga Tiket</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="mb-3">
+                    <label class="block text-sm font-medium">Ekonomi</label>
+                    <input type="number" name="price_economy" min="0" placeholder="Rp"
+                        class="w-full px-3 py-2 border rounded">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-sm font-medium">Bisnis</label>
+                    <input type="number" name="price_business" min="0" placeholder="Rp"
+                        class="w-full px-3 py-2 border rounded">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-sm font-medium">First Class</label>
+                    <input type="number" name="price_first_class" min="0" placeholder="Rp"
+                        class="w-full px-3 py-2 border rounded">
+                </div>
             </div>
             <div class="flex justify-end space-x-2">
                 <button type="button" id="closeCreateModal"

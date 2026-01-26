@@ -15,6 +15,8 @@
                             <th>Nama Penumpang</th>
                             <th>Dari</th>
                             <th>Ke</th>
+                            <th>Tipe Tiket</th>
+                            <th>Harga Tiket</th>
                             <th>Status</th>
                             <th>Aksi</th>
                         </tr>
@@ -44,6 +46,14 @@
                             {
                                 data: 'to',
                                 name: 'to'
+                            },
+                            {
+                                data: 'ticket_class',
+                                name: 'ticket_class'
+                            },
+                            {
+                                data: 'total_price',
+                                name: 'total_price'
                             },
                             {
                                 data: 'status',

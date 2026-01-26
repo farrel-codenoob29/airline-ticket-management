@@ -27,6 +27,9 @@
                             <th>Waktu Berangkat</th>
                             <th>Waktu Tiba</th>
                             <th>Kapasitas</th>
+                            <th>Harga Ekonomi</th>
+                            <th>Harga Bisnis</th>
+                            <th>Harga First Class</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -78,6 +81,18 @@
                                     name: 'capacity'
                                 },
                                 {
+                                    data: 'price_economy',
+                                    name: 'price_economy'
+                                },
+                                {
+                                    data: 'price_business',
+                                    name: 'price_business'
+                                },
+                                {
+                                    data: 'price_first_class',
+                                    name: 'price_first_class'
+                                },
+                                {
                                     data: 'aksi',
                                     name: 'aksi',
                                     orderable: false,
@@ -112,6 +127,9 @@
                                     $('#edit_departure_time').val(data.departure_time);
                                     $('#edit_arrival_time').val(data.arrival_time);
                                     $('#edit_capacity').val(data.capacity);
+                                    $('#edit_price_economy').val(data.price_economy);
+                                    $('#edit_price_business').val(data.price_business);
+                                    $('#edit_price_first_class').val(data.price_first_class);
                                 }, 100);
                             });
                         });

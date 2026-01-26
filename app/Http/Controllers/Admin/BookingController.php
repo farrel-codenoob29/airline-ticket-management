@@ -52,6 +52,8 @@ class BookingController extends Controller
                 ->addColumn('user', fn($booking) => $booking->user->email ?? '-')
                 ->addColumn('from', fn($booking) => $booking->flight->fromAirport->city)
                 ->addColumn('to', fn($booking) => $booking->flight->toAirport->city)
+                ->addColumn('ticket_class', fn($booking) => ucfirst(str_replace('_', ' ', $booking->ticket_class ?? '-')))
+                ->addColumn('total_price', fn($booking) => $booking->total_price ? 'Rp ' . number_format($booking->total_price, 0, ',', '.') : '-')
 
                 // Tambahkan warna untuk status
                 ->addColumn('status', function ($booking) {

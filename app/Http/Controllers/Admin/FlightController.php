@@ -47,6 +47,9 @@ class FlightController extends Controller
             'departure_time' => 'required|date|before:arrival_time',
             'arrival_time' => 'required|date|after:departure_time',
             'capacity' => 'required|integer|min:1',
+            'price_economy' => 'nullable|numeric|min:0',
+            'price_business' => 'nullable|numeric|min:0',
+            'price_first_class' => 'nullable|numeric|min:0',
         ]);
 
         $flights = Flight::create($validatedData);
@@ -79,6 +82,9 @@ class FlightController extends Controller
             'departure_time' => 'required|date',
             'arrival_time' => 'required|date|after_or_equal:departure_time',
             'capacity' => 'required|integer|min:1',
+            'price_economy' => 'nullable|numeric|min:0',
+            'price_business' => 'nullable|numeric|min:0',
+            'price_first_class' => 'nullable|numeric|min:0',
         ]);
 
         $flight = Flight::findOrFail($id);
@@ -90,6 +96,9 @@ class FlightController extends Controller
             'departure_time' => $request->departure_time,
             'arrival_time' => $request->arrival_time,
             'capacity' => $request->capacity,
+            'price_economy' => $request->price_economy,
+            'price_business' => $request->price_business,
+            'price_first_class' => $request->price_first_class,
         ]);
 
         if ($request->ajax()) {
@@ -132,6 +141,9 @@ class FlightController extends Controller
                 'arrival_date' => Carbon::parse($flight->arrival_time)->format('d F Y'),
                 'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
                 'capacity' => $flight->capacity,
+                'price_economy' => $flight->price_economy,
+                'price_business' => $flight->price_business,
+                'price_first_class' => $flight->price_first_class,
                 'from_airport' => [
                     'name' => optional($flight->fromAirport)->name,
                     'code' => optional($flight->fromAirport)->code,
@@ -168,6 +180,15 @@ class FlightController extends Controller
                 })
                 ->addColumn('arrival_time', function ($row) {
                     return \Carbon\Carbon::parse($row->arrival_time)->format('d-m-Y H:i');
+                })
+                ->addColumn('price_economy', function ($row) {
+                    return $row->price_economy ? 'Rp ' . number_format($row->price_economy, 0, ',', '.') : '-';
+                })
+                ->addColumn('price_business', function ($row) {
+                    return $row->price_business ? 'Rp ' . number_format($row->price_business, 0, ',', '.') : '-';
+                })
+                ->addColumn('price_first_class', function ($row) {
+                    return $row->price_first_class ? 'Rp ' . number_format($row->price_first_class, 0, ',', '.') : '-';
                 })
                 ->addColumn('aksi', function ($row) {
                     $btn = '
