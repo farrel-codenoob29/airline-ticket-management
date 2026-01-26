@@ -140,7 +140,13 @@ class FlightController extends Controller
                 'arrival_date' => Carbon::parse($flight->arrival_time)->format('d F Y'),
                 'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
                 'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
+                'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
                 'capacity' => optional($flight->airline)->total_capacity ?? 0,
+                'airline_capacities' => [
+                    'economy' => optional($flight->airline)->capacity_economy ?? 0,
+                    'business' => optional($flight->airline)->capacity_business ?? 0,
+                    'first_class' => optional($flight->airline)->capacity_first_class ?? 0,
+                ],
                 'price_economy' => $flight->price_economy,
                 'price_business' => $flight->price_business,
                 'price_first_class' => $flight->price_first_class,
@@ -158,9 +164,6 @@ class FlightController extends Controller
             return response()->json(['error' => 'Gagal memuat data flight.'], 500);
         }
     }
-
-
-
 
     public function getTable(Request $request)
     {

@@ -108,8 +108,10 @@
                     function updateCapacityInfo() {
                         const infoDiv = document.getElementById('seat-capacity-info');
                         if (infoDiv && capacities[currentClass] !== undefined) {
+                            // Hitung kursi yang tersedia untuk kelas ini
+                            const availableCount = allSeats.filter(s => s.class === currentClass && s.available).length;
                             infoDiv.innerText =
-                                `Total Kursi ${currentClass.replace('_', ' ').toUpperCase()}: ${capacities[currentClass]}`;
+                                `Sisa Kursi ${currentClass.replace('_', ' ').toUpperCase()}: ${availableCount} dari ${capacities[currentClass]}`;
                         }
                     }
 
@@ -242,6 +244,14 @@
                                         <div>
                                             <p class="font-semibold">Total Kapasitas</p>
                                             <p>${flight.capacity} kursi</p>
+                                        </div>
+                                         <div>
+                                            <p class="font-semibold">Kelas Tersedia</p>
+                                            <ul class="list-disc pl-4">
+                                                ${flight.airline_capacities.economy > 0 ? `<li>Economi: ${flight.airline_capacities.economy} Kursi</li>` : ''}
+                                                ${flight.airline_capacities.business > 0 ? `<li>Business: ${flight.airline_capacities.business} Kursi</li>` : ''}
+                                                ${flight.airline_capacities.first_class > 0 ? `<li>First Class: ${flight.airline_capacities.first_class} Kursi</li>` : ''}
+                                            </ul>
                                         </div>
                                         </div>
 

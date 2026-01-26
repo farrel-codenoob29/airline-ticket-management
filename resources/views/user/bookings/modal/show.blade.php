@@ -10,7 +10,9 @@
         <!-- Header -->
         <div class="text-center mb-6">
             <h2 class="text-2xl font-bold text-indigo-600 mb-1">Detail Tiket Penerbangan</h2>
-            <p class="text-sm text-gray-500">Kode Penerbangan: <strong>{{ $booking->flight->flight_code }}</strong></p>
+            <p class="text-sm text-gray-500">
+                <strong>{{ $booking->flight->airline->name }}</strong> - Kode: {{ $booking->flight->flight_code }}
+            </p>
         </div>
 
         <!-- Bandara dan Jalur -->
