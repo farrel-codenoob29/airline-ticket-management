@@ -15,6 +15,8 @@ class Booking extends Model
         'passenger_name',
         'seat_number',
         'status',
+        'ticket_class',
+        'total_price',
     ];
 
     public function flight()

@@ -20,6 +20,8 @@ class BookingSeeder extends Seeder
                 'passenger_name' => 'Budi Santoso',
                 'seat_number' => '12A',
                 'status' => 'confirmed',
+                'ticket_class' => 'economy',
+                'total_price' => 1500000,
             ],
             [
                 'user_id' => 2,
@@ -27,6 +29,8 @@ class BookingSeeder extends Seeder
                 'passenger_name' => 'Andi Wijaya',
                 'seat_number' => '14B',
                 'status' => 'pending',
+                'ticket_class' => 'economy',
+                'total_price' => 1000000,
             ]
         ]);
     }

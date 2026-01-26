@@ -17,6 +17,9 @@ class Flight extends Model
         'departure_time',
         'arrival_time',
         'capacity',
+        'price_economy',
+        'price_business',
+        'price_first_class',
     ];
 
     public function fromAirport()

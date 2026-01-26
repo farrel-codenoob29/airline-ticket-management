@@ -22,6 +22,9 @@ class FlightSeeder extends Seeder
                 'departure_time' => now()->addDays(1),
                 'arrival_time' => now()->addDays(1)->addHours(2),
                 'capacity' => 150,
+                'price_economy' => 1500000,
+                'price_business' => 3000000,
+                'price_first_class' => 5000000,
             ],
             [
                 'flight_code' => 'JT456',
@@ -31,6 +34,9 @@ class FlightSeeder extends Seeder
                 'departure_time' => now()->addDays(2),
                 'arrival_time' => now()->addDays(2)->addHours(2),
                 'capacity' => 180,
+                'price_economy' => 1000000,
+                'price_business' => null, // No business
+                'price_first_class' => null, // No first class
             ]
         ]);
     }
