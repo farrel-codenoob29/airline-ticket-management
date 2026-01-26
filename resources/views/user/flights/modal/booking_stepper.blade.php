@@ -440,11 +440,30 @@
                 <span class="font-bold text-gray-700">Total Harga</span>
                 <span class="font-bold text-xl text-green-600">Rp ${new Intl.NumberFormat('id-ID').format(total)}</span>
             </div>
-            <div class="mb-4">
-                <p class="text-sm text-gray-600"><span class="font-bold">Contact Email:</span> ${email}</p>
-                <p class="text-sm text-gray-600"><span class="font-bold">Kelas Tiket:</span> ${wizardData.class.toUpperCase()}</p>
-                <p class="text-sm text-gray-600"><span class="font-bold">Flight:</span> ${wizardData.flightData.airline} (${wizardData.flightData.flight_code})</p>
+            
+            <div class="bg-indigo-50 p-4 rounded-lg mb-4 border border-indigo-100">
+                <h4 class="font-bold text-indigo-700 mb-2">${wizardData.flightData.airline} (${wizardData.flightData.flight_code})</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <p class="text-gray-500 font-medium">Berangkat</p>
+                        <p class="font-bold text-gray-900">${wizardData.flightData.from_airport.city} (${wizardData.flightData.from_airport.code})</p>
+                        <p class="text-gray-600">${wizardData.flightData.departure_date} - ${wizardData.flightData.departure_time}</p>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 font-medium">Tiba</p>
+                        <p class="font-bold text-gray-900">${wizardData.flightData.to_airport.city} (${wizardData.flightData.to_airport.code})</p>
+                        <p class="text-gray-600">${wizardData.flightData.arrival_date} - ${wizardData.flightData.arrival_time}</p>
+                    </div>
+                </div>
+                 <div class="mt-2 text-xs text-indigo-600 font-semibold border-t border-indigo-200 pt-2">
+                    Kelas: ${wizardData.class.replace('_', ' ').toUpperCase()} | Kontak: ${email}
+                </div>
             </div>
+
+            <h5 class="font-bold text-gray-700 mb-2 text-sm">Daftar Penumpang:</h5>
             <div class="space-y-2">
                 ${passengers.map((p, i) => `
                     <div class="flex justify-between text-sm bg-white p-2 rounded border">
