@@ -10,9 +10,12 @@ class Booking extends Model
     use HasFactory;
 
     protected $fillable = [
+        'booking_code',
         'user_id',
         'flight_id',
+        'passenger_title',
         'passenger_name',
+        'passenger_email',
         'seat_number',
         'status',
         'ticket_class',

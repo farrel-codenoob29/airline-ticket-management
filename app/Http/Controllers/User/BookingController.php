@@ -22,63 +22,98 @@ class BookingController extends Controller
         return view('user.bookings.index', compact('bookings'));
     }
 
+    public function create($flightId)
+    {
+        $flight = Flight::with(['airline', 'fromAirport', 'toAirport'])->findOrFail($flightId);
+        return view('user.bookings.create', compact('flight'));
+    }
+
+    public function preview(Request $request)
+    {
+        $request->validate([
+            'flight_id' => 'required|exists:flights,id',
+            'ticket_class' => 'required|in:economy,business,first_class',
+            'passenger_count' => 'required|integer|min:1',
+            'passengers' => 'required|array',
+            'passengers.*.title' => 'required|string',
+            'passengers.*.name' => 'required|string',
+            'selected_seats' => 'required|json',
+            'passenger_email' => 'required|email',
+        ]);
+
+        $selectedSeats = json_decode($request->selected_seats, true);
+        
+        if (count($selectedSeats) !== (int)$request->passenger_count) {
+             return back()->withErrors(['selected_seats' => 'Jumlah kursi yang dipilih tidak sesuai dengan jumlah penumpang.'])->withInput();
+        }
+
+        $flight = Flight::with('airline', 'fromAirport', 'toAirport')->findOrFail($request->flight_id);
+        
+        // Calculate total price
+        $priceColumn = 'price_' . $request->ticket_class;
+        $unitPrice = $flight->$priceColumn;
+        $totalPrice = $unitPrice * $request->passenger_count;
+
+        return view('user.bookings.preview', [
+            'flight' => $flight,
+            'data' => $request->all(),
+            'selectedSeats' => $selectedSeats,
+            'unitPrice' => $unitPrice,
+            'totalPrice' => $totalPrice,
+            'ticketClass' => $request->ticket_class
+        ]);
+    }
+
     public function store(Request $request)
     {
         $request->validate([
             'flight_id' => 'required|exists:flights,id',
-            'passenger_name' => 'required|string|max:255',
             'ticket_class' => 'required|in:economy,business,first_class',
-            'seat_number' => [
-                'required',
-                Rule::unique('bookings')->where(function ($query) use ($request) {
-                    return $query->where('flight_id', $request->flight_id);
-                }),
-            ],
+            'passengers' => 'required|array',
+            'passengers.*.title' => 'required|string',
+            'passengers.*.name' => 'required|string',
+            'selected_seats' => 'required|array',
+            'passenger_email' => 'required|email',
         ]);
 
-        $flightId = $request->flight_id;
-        $seatNumber = $request->seat_number;
-        $ticketClass = $request->ticket_class;
+        $flight = Flight::with('airline')->findOrFail($request->flight_id);
+        $bookingCode = 'ORD-' . strtoupper(uniqid());
+        $priceColumn = 'price_' . $request->ticket_class;
+        $unitPrice = $flight->$priceColumn;
 
-        $flight = Flight::with('airline')->findOrFail($flightId);
+        $passengers = $request->passengers;
+        $seats = $request->selected_seats; // Array of seat codes
 
-        // Cek jika kursi sudah diambil (redundan tapi aman)
-        $seatTaken = Booking::where('flight_id', $flightId)
-            ->where('seat_number', $seatNumber)
-            ->exists();
-
-        if ($seatTaken) {
-            return back()->withErrors(['seat_number' => 'Kursi ini sudah dipesan. Silakan pilih kursi lain.'])->withInput();
-        }
-
-        // Cek kapasitas per kelas
-        $bookedInClass = Booking::where('flight_id', $flightId)
-            ->where('ticket_class', $ticketClass)
-            ->count();
+        // Loop passengers and create booking rows
+        // Should verify availability again to be safe
+        
+        foreach ($passengers as $index => $passenger) {
+            $seat = $seats[$index];
             
-        $capacityColumn = 'capacity_' . $ticketClass;
-        $maxCapacity = $flight->airline->$capacityColumn;
+            // Final check
+             $seatTaken = Booking::where('flight_id', $flight->id)
+                ->where('seat_number', $seat)
+                ->exists();
+            
+            if ($seatTaken) {
+                return redirect()->route('user.flights.index')->with('error', "Kursi $seat sudah terisi! Silakan ulang pemesanan.");
+            }
 
-        if ($bookedInClass >= $maxCapacity) {
-             return back()->withErrors(['ticket_class' => 'Kuota tiket untuk kelas ' . ucfirst($ticketClass) . ' sudah habis.'])->withInput();
+            Booking::create([
+                'user_id' => auth()->id(),
+                'flight_id' => $flight->id,
+                'booking_code' => $bookingCode,
+                'passenger_title' => $passenger['title'],
+                'passenger_name' => $passenger['name'],
+                'passenger_email' => $request->passenger_email,
+                'seat_number' => $seat,
+                'ticket_class' => $request->ticket_class,
+                'total_price' => $unitPrice, // Price per ticket
+                'status' => 'pending'
+            ]);
         }
 
-        // Tentukan harga berdasarkan kelas
-        $priceColumn = 'price_' . $ticketClass;
-        $totalPrice = $flight->$priceColumn;
-
-        // Simpan booking
-        Booking::create([
-            'user_id' => auth()->id(),
-            'flight_id' => $flightId,
-            'passenger_name' => $request->passenger_name,
-            'seat_number' => $seatNumber,
-            'status' => 'pending',
-            'ticket_class' => $ticketClass,
-            'total_price' => $totalPrice, 
-        ]);
-
-        return redirect()->route('user.bookings.index')->with('success', 'Tiket berhasil dipesan!');
+        return redirect()->route('user.bookings.index')->with('success', 'Booking berhasil! Kode: ' . $bookingCode);
     }
 
     // public function getAvailableSeats(Flight $flight) ... Removed or updated if needed. 

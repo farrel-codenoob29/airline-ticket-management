@@ -90,6 +90,8 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('bookings')->group(function () {
             Route::controller(UserBookingController::class)->group(function () {
                 Route::get('/', 'index')->name('bookings.index');
+                Route::get('/create/{flight}', 'create')->name('bookings.create');
+                Route::post('/preview', 'preview')->name('bookings.preview');
                 Route::post('/store', 'store')->name('bookings.store');
                 Route::get('/seats/{flight}', 'getAvailableSeats')->name('bookings.seats');
                 Route::get('/available-seats/{flight}', 'availableSeats')->name('bookings.available-seats');
