@@ -26,6 +26,9 @@
                             <x-nav-link :href="route('admin.flights.index')" :active="request()->routeIs('admin.flights.index')">
                                 {{ __('Flights') }}
                             </x-nav-link>
+                            <x-nav-link :href="route('admin.airlines.index')" :active="request()->routeIs('admin.airlines.index')">
+                                {{ __('Maskapai') }}
+                            </x-nav-link>
                             <x-nav-link :href="route('admin.airports.index')" :active="request()->routeIs('admin.airports.index')">
                                 {{ __('Airports') }}
                             </x-nav-link>
@@ -105,6 +108,9 @@
                 @if (auth()->user()->hasRole('admin'))
                     <x-responsive-nav-link :href="route('admin.flights.index')" :active="request()->routeIs('admin.flights.index')">
                         {{ __('Flights') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.airlines.index')" :active="request()->routeIs('admin.airlines.index')">
+                        {{ __('Maskapai') }}
                     </x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.airports.index')" :active="request()->routeIs('admin.airports.index')">
                         {{ __('Airports') }}

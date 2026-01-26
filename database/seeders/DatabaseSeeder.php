@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             AirportSeeder::class,
+            AirlineSeeder::class,
             FlightSeeder::class,
             BookingSeeder::class,
         ]);

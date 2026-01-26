@@ -15,9 +15,29 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="edit_airline" class="block text-sm font-medium text-gray-700">Maskapai</label>
-                    <input type="text" name="airline" id="edit_airline"
+                    <label for="edit_airline_id" class="block text-sm font-medium text-gray-700">Maskapai</label>
+                    <select name="airline_id" id="edit_airline_id"
                         class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
+                        <option selected hidden>-- Pilih Maskapai --</option>
+                        @foreach ($airlines as $airline)
+                            <option value="{{ $airline->id }}" data-economy="{{ $airline->capacity_economy }}"
+                                data-business="{{ $airline->capacity_business }}"
+                                data-first="{{ $airline->capacity_first_class }}"
+                                data-total="{{ $airline->total_capacity }}">
+                                {{ $airline->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div id="edit_capacity_info" class="mb-4 hidden bg-gray-100 p-2 rounded">
+                    <p class="text-sm font-medium text-gray-700">Detail Kapasitas:</p>
+                    <ul class="text-sm text-gray-600 list-disc list-inside">
+                        <li>Total: <span id="edit_info_total">0</span></li>
+                        <li>Ekonomi: <span id="edit_info_economy">0</span></li>
+                        <li>Bisnis: <span id="edit_info_business">0</span></li>
+                        <li>First Class: <span id="edit_info_first">0</span></li>
+                    </ul>
                 </div>
 
                 <div class="mb-4">
@@ -56,12 +76,7 @@
                         class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required>
                 </div>
 
-                <div class="mb-4">
-                    <label for="edit_capacity" class="block text-sm font-medium text-gray-700">Kapasitas</label>
-                    <input type="number" name="capacity" id="edit_capacity"
-                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" required
-                        min="1">
-                </div>
+                <!-- Capacity determined by airline -->
 
                 <h3 class="font-semibold mb-2 mt-4 text-gray-700">Harga Tiket</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -91,4 +106,21 @@
             </form>
         </div>
     </div>
+
+    <script>
+        document.getElementById('edit_airline_id').addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            const infoTotal = selected.getAttribute('data-total');
+            const infoEconomy = selected.getAttribute('data-economy') || '-';
+            const infoBusiness = selected.getAttribute('data-business') || '-';
+            const infoFirst = selected.getAttribute('data-first') || '-';
+
+            document.getElementById('edit_info_total').textContent = infoTotal;
+            document.getElementById('edit_info_economy').textContent = infoEconomy;
+            document.getElementById('edit_info_business').textContent = infoBusiness;
+            document.getElementById('edit_info_first').textContent = infoFirst;
+
+            document.getElementById('edit_capacity_info').classList.remove('hidden');
+        });
+    </script>
 </div>

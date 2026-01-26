@@ -121,12 +121,14 @@
                                 setTimeout(() => {
                                     $('#editFlightId').val(data.id);
                                     $('#edit_flight_code').val(data.flight_code);
-                                    $('#edit_airline').val(data.airline);
+                                    $('#edit_airline_id').val(data
+                                    .airline_id); // Assuming controller returns airline_id on fetching single flight? Controller `show` returns airline name currently. I need `edit` method in controller to return raw data or include airline_id. 
+                                    // Checking controller edit: `return response()->json($flight);`. Flight model has airline_id. So data.airline_id is available.
                                     $('#edit_from_airport_id').val(data.from_airport_id);
                                     $('#edit_to_airport_id').val(data.to_airport_id);
                                     $('#edit_departure_time').val(data.departure_time);
                                     $('#edit_arrival_time').val(data.arrival_time);
-                                    $('#edit_capacity').val(data.capacity);
+                                    // $('#edit_capacity').val(data.capacity); // Capacity is determined by airline
                                     $('#edit_price_economy').val(data.price_economy);
                                     $('#edit_price_business').val(data.price_business);
                                     $('#edit_price_first_class').val(data.price_first_class);

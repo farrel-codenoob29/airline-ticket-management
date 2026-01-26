@@ -61,6 +61,17 @@ Route::middleware(['auth'])->group(function () {
             });
         });
 
+        Route::prefix('airlines')->group(function () {
+            Route::controller(\App\Http\Controllers\Admin\AirlineController::class)->group(function () {
+                Route::get('/', 'index')->name('airlines.index');
+                Route::get('/table', 'getTable')->name('airlines.table');
+                Route::post('/store', 'store')->name('airlines.store');
+                Route::get('/{id}/edit', 'edit')->name('airlines.edit');
+                Route::put('/{id}/update', 'update')->name('airlines.update');
+                Route::delete('/{id}/destroy', 'destroy')->name('airlines.destroy');
+            });
+        });
+
     });
 
 

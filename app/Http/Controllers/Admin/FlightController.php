@@ -16,10 +16,11 @@ class FlightController extends Controller
 {
     public function index()
     {
-        $airports = Airport::orderBy('code')->get(); // atau bisa orderBy('city')
-        $flights = Flight::with(['fromAirport', 'toAirport'])->get();
+        $airports = Airport::orderBy('code')->get();
+        $airlines = \App\Models\Airline::orderBy('name')->get();
+        $flights = Flight::with(['fromAirport', 'toAirport', 'airline'])->get();
 
-        return view('admin.flights.index', compact('airports', 'flights'));
+        return view('admin.flights.index', compact('airports', 'flights', 'airlines'));
     }
 
     public function userIndex()
@@ -41,12 +42,11 @@ class FlightController extends Controller
     {
         $validatedData = $request->validate([
             'flight_code' => 'required|string|unique:flights,flight_code',
-            'airline' => 'required|string',
+            'airline_id' => 'required|exists:airlines,id',
             'from_airport_id' => 'required|exists:airports,id|different:to_airport_id',
             'to_airport_id' => 'required|exists:airports,id',
             'departure_time' => 'required|date|before:arrival_time',
             'arrival_time' => 'required|date|after:departure_time',
-            'capacity' => 'required|integer|min:1',
             'price_economy' => 'nullable|numeric|min:0',
             'price_business' => 'nullable|numeric|min:0',
             'price_first_class' => 'nullable|numeric|min:0',
@@ -76,12 +76,11 @@ class FlightController extends Controller
     {
         $request->validate([
             'flight_code' => 'required|alpha_num|size:5|unique:flights,flight_code,' . $id,
-            'airline' => 'required|string|max:255',
+            'airline_id' => 'required|exists:airlines,id',
             'from_airport_id' => 'required|exists:airports,id|different:to_airport_id',
             'to_airport_id' => 'required|exists:airports,id|different:from_airport_id',
             'departure_time' => 'required|date',
             'arrival_time' => 'required|date|after_or_equal:departure_time',
-            'capacity' => 'required|integer|min:1',
             'price_economy' => 'nullable|numeric|min:0',
             'price_business' => 'nullable|numeric|min:0',
             'price_first_class' => 'nullable|numeric|min:0',
@@ -90,12 +89,12 @@ class FlightController extends Controller
         $flight = Flight::findOrFail($id);
         $flight->update([
             'flight_code' => $request->flight_code,
-            'airline' => $request->airline,
+            'airline_id' => $request->airline_id,
             'from_airport_id' => $request->from_airport_id,
             'to_airport_id' => $request->to_airport_id,
             'departure_time' => $request->departure_time,
             'arrival_time' => $request->arrival_time,
-            'capacity' => $request->capacity,
+            // capacity removed
             'price_economy' => $request->price_economy,
             'price_business' => $request->price_business,
             'price_first_class' => $request->price_first_class,
@@ -134,13 +133,13 @@ class FlightController extends Controller
             $flight = Flight::with(['fromAirport', 'toAirport'])->findOrFail($id);
 
             return response()->json([
-                'airline' => $flight->airline,
+                'airline' => optional($flight->airline)->name,
                 'flight_code' => $flight->flight_code,
                 'departure_date' => Carbon::parse($flight->departure_time)->format('d F Y'),
                 'departure_time' => Carbon::parse($flight->departure_time)->format('H:i A'),
                 'arrival_date' => Carbon::parse($flight->arrival_time)->format('d F Y'),
                 'arrival_time' => Carbon::parse($flight->arrival_time)->format('H:i A'),
-                'capacity' => $flight->capacity,
+                'capacity' => optional($flight->airline)->total_capacity ?? 0,
                 'price_economy' => $flight->price_economy,
                 'price_business' => $flight->price_business,
                 'price_first_class' => $flight->price_first_class,
@@ -165,10 +164,13 @@ class FlightController extends Controller
     public function getTable(Request $request)
     {
         if ($request->ajax()) {
-            $data = Flight::with(['fromAirport', 'toAirport'])->orderBy('created_at', 'desc')->get();
+            $data = Flight::with(['fromAirport', 'toAirport', 'airline'])->orderBy('created_at', 'desc')->get();
 
             return DataTables::of($data)
                 ->addIndexColumn()
+                ->addColumn('airline', function($row){
+                    return $row->airline->name ?? '-';
+                })
                 ->addColumn('from_airport', function ($row) {
                     return $row->fromAirport->name ?? '-';
                 })
@@ -180,6 +182,9 @@ class FlightController extends Controller
                 })
                 ->addColumn('arrival_time', function ($row) {
                     return \Carbon\Carbon::parse($row->arrival_time)->format('d-m-Y H:i');
+                })
+                ->addColumn('capacity', function ($row) {
+                    return $row->airline->total_capacity ?? '-';
                 })
                 ->addColumn('price_economy', function ($row) {
                     return $row->price_economy ? 'Rp ' . number_format($row->price_economy, 0, ',', '.') : '-';

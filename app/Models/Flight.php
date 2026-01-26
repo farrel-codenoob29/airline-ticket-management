@@ -11,16 +11,20 @@ class Flight extends Model
 
     protected $fillable = [
         'flight_code',
-        'airline',
+        'airline_id',
         'from_airport_id',
         'to_airport_id',
         'departure_time',
         'arrival_time',
-        'capacity',
         'price_economy',
         'price_business',
         'price_first_class',
     ];
+
+    public function airline()
+    {
+        return $this->belongsTo(Airline::class);
+    }
 
     public function fromAirport()
     {
