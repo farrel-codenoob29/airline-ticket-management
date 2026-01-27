@@ -78,6 +78,17 @@
                                                 Batalkan
                                             </button>
                                         </form>
+                                    @elseif(in_array($booking->status, ['cancelled', 'expired', 'rejected']))
+                                        <form action="{{ route('user.bookings.destroy', $booking->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Hapus riwayat booking ini dari daftar?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+                                                Hapus
+                                            </button>
+                                        </form>
                                     @endif
                                 </div>
                             </div>

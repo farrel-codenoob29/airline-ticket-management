@@ -88,8 +88,10 @@
                                                 <a href="{{ route('user.payment.index', $booking->booking_code) }}"
                                                     class="text-indigo-600 hover:text-indigo-900 font-bold text-xs">Bayar</a>
                                             @elseif($booking->payment_status == 'pending_verification')
-                                                <a href="{{ route('user.payment.index', $booking->booking_code) }}"
-                                                    class="text-blue-600 hover:text-blue-900 font-bold text-xs">Lihat</a>
+                                                <button onclick="openModal({{ $booking->id }})"
+                                                    class="text-blue-600 hover:text-blue-900 font-bold text-xs">
+                                                    Detail
+                                                </button>
                                             @else
                                                 <button onclick="openModal({{ $booking->id }})"
                                                     class="text-gray-500 hover:text-gray-900 text-xs">

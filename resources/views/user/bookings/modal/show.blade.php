@@ -22,9 +22,30 @@
                         <p class="text-sm">Tiket Anda Siap Digunakan</p>
                     </div>
                 @elseif($booking->status == 'cancelled')
-                    <div class="bg-red-100 text-red-700 px-4 py-3 rounded-lg border border-red-200">
-                        <span class="font-bold text-lg">Dibatalkan</span>
-                        <p class="text-sm">Tiket ini telah dibatalkan</p>
+                    <div class="bg-red-100 text-red-700 px-4 py-3 rounded-lg border border-red-200 text-left">
+                        <span class="font-bold text-lg block mb-1">Dibatalkan</span>
+                        <p class="text-sm mb-2">Tiket ini telah dibatalkan.</p>
+
+                        @if ($booking->cancellation_reason)
+                            <div class="bg-white bg-opacity-50 p-2 rounded mb-2">
+                                <span
+                                    class="text-xs font-semibold block uppercase tracking-wider opacity-75">Alasan:</span>
+                                <p class="text-sm">{{ $booking->cancellation_reason }}</p>
+                            </div>
+                        @endif
+
+                        @if ($booking->is_refunded)
+                            <div
+                                class="flex items-center text-green-700 font-bold bg-green-100 p-2 rounded border border-green-200">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Dana Telah DI-REFUND
+                            </div>
+                        @else
+                            <!-- Jika perlu menampilkan status belum refund, atau hide saja -->
+                        @endif
                     </div>
                 @elseif($booking->payment_status == 'waiting_payment')
                     <div class="bg-red-50 text-red-700 px-4 py-3 rounded-lg border border-red-200">

@@ -19,6 +19,7 @@ class BookingController extends Controller
     {
         $request->validate([
             'status' => 'required|in:pending,confirmed,cancelled',
+            'cancellation_reason' => 'required_if:status,cancelled',
         ]);
 
         $data = [
@@ -32,7 +33,8 @@ class BookingController extends Controller
                 $data['paid_at'] = \Carbon\Carbon::now();
             }
         } elseif ($request->status == 'cancelled') {
-             // Optional: handle payment status on cancel
+             $data['cancellation_reason'] = $request->cancellation_reason;
+             $data['is_refunded'] = $request->has('is_refunded');
         }
 
         $booking->update($data);
@@ -129,14 +131,13 @@ class BookingController extends Controller
                     </button>
                 </form>';
 
-                        // Cancel (Reject)
-                        $buttons .= '<form method="POST" action="' . route('admin.bookings.updateStatus', $booking->id) . '" onsubmit="return confirm(\'Tolak dan batalkan booking?\')">'
-                            . csrf_field() . method_field('PATCH') . '
-                    <input type="hidden" name="status" value="cancelled">
-                    <button type="submit" class="px-2 py-1 text-xs rounded bg-red-500 text-white">
-                        Tolak
-                    </button>
-                </form>';
+                        // Cancel (Reject) - Opens Modal
+                        $buttons .= '<button type="button" 
+                            class="rejectBtn px-2 py-1 text-xs rounded bg-red-500 text-white" 
+                            data-id="' . $booking->id . '"
+                            data-url="' . route('admin.bookings.updateStatus', $booking->id) . '">
+                            Tolak
+                        </button>';
                     }
 
                     if ($status === 'cancelled') {

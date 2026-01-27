@@ -25,6 +25,9 @@ class Booking extends Model
         'paid_at',
         'ticket_class',
         'total_price',
+        'cancellation_reason',
+        'is_refunded',
+        'user_hidden',
     ];
 
     public function flight()

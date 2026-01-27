@@ -16,6 +16,7 @@ class BookingController extends Controller
     {
         $bookings = Booking::with(['flight.fromAirport', 'flight.toAirport'])
             ->where('user_id', auth()->id()) // 🛡️ hanya booking milik user
+            ->where('user_hidden', false)
             ->latest()
             ->get();
 
@@ -192,13 +193,19 @@ class BookingController extends Controller
             abort(403, 'Tidak diizinkan.');
         }
 
-        if ($booking->status !== 'pending') {
-            return back()->withErrors(['error' => 'Tiket tidak dapat dibatalkan karena sudah dikonfirmasi.']);
+        // Jika status cancelled, expired, atau rejected -> Hide (Soft Delete for User)
+        if (in_array($booking->status, ['cancelled', 'expired', 'rejected'])) {
+            $booking->update(['user_hidden' => true]);
+            return back()->with('success', 'Riwayat booking dihapus dari daftar.');
         }
 
-        $booking->delete();
+        // Jika status pending -> Delete Permanen (Batal Booking)
+        if ($booking->status == 'pending') {
+            $booking->delete();
+             return back()->with('success', 'Tiket berhasil dibatalkan.');
+        }
 
-        return back()->with('success', 'Tiket berhasil dibatalkan.');
+        return back()->withErrors(['error' => 'Tiket tidak dapat dibatalkan karena sudah dikonfirmasi / dibayar.']);
     }
 
     public function showModal($id)
