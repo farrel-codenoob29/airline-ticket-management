@@ -74,6 +74,7 @@ class PaymentController extends Controller
                 'payment_proof' => $path,
                 'payment_method' => $request->payment_method,
                 'payment_status' => 'pending_verification', // User uploaded proof
+                'paid_at' => \Carbon\Carbon::now(), 
             ]);
 
             return redirect()->route('user.payment.index', $bookingCode)->with('success', 'Bukti pembayaran berhasil diupload. Mohon tunggu verifikasi admin.');

@@ -22,6 +22,7 @@ class Booking extends Model
         'payment_method',
         'payment_proof',
         'payment_expires_at',
+        'paid_at',
         'ticket_class',
         'total_price',
     ];

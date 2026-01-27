@@ -82,8 +82,8 @@
                                 </div>
                             </div>
 
-                            {{-- Modal (dimasukkan di bawah setiap item atau bisa di akhir halaman) --}}
-                            @include('user.bookings.modal.show', ['booking' => $booking])
+                            {{-- Modal Loader (Removed loop) --}}
+                            {{-- @include('user.bookings.modal.show', ['booking' => $booking]) --}}
                         @endforeach
                     </div>
                 @endif
@@ -91,14 +91,43 @@
         </div>
     </div>
 
+    {{-- Modal Container --}}
+    <div id="modal-container"></div>
+
     {{-- Modal script --}}
     <script>
         function openModal(id) {
-            document.getElementById('modal-' + id).classList.remove('hidden');
+            // Show loading or just fetch
+            const container = document.getElementById('modal-container');
+            container.innerHTML = `
+                <div id="loading-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-white p-4 rounded-lg shadow-lg flex items-center space-x-3">
+                        <svg class="animate-spin h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="text-gray-700 font-medium">Memuat data terbaru...</span>
+                    </div>
+                </div>
+            `;
+
+            fetch(`/user/bookings/${id}/modal`)
+                .then(response => response.text())
+                .then(html => {
+                    container.innerHTML = html;
+                    const modal = container.querySelector('[id^="modal-"]');
+                    modal.classList.remove('hidden');
+                })
+                .catch(error => {
+                    console.error('Error fetching modal:', error);
+                    container.innerHTML = '';
+                    alert('Gagal memuat detail tiket. Silakan coba lagi.');
+                });
         }
 
-        function closeModal(id) {
-            document.getElementById('modal-' + id).classList.add('hidden');
-        }
+        // Auto-refresh page every 60 seconds (relaxed from 30s since we now have dynamic modal)
+        setTimeout(function() {
+            window.location.reload();
+        }, 60000);
     </script>
 </x-app-layout>

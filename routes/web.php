@@ -95,7 +95,9 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/store', 'store')->name('bookings.store');
                 Route::get('/seats/{flight}', 'getAvailableSeats')->name('bookings.seats');
                 Route::get('/available-seats/{flight}', 'availableSeats')->name('bookings.available-seats');
+                Route::get('/available-seats/{flight}', 'availableSeats')->name('bookings.available-seats');
                 Route::delete('/{booking}', 'destroy')->name('bookings.destroy');
+                Route::get('/{id}/modal', 'showModal')->name('bookings.modal');
             });
 
             // Payment Routes

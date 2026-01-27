@@ -21,9 +21,21 @@ class BookingController extends Controller
             'status' => 'required|in:pending,confirmed,cancelled',
         ]);
 
-        $booking->update([
+        $data = [
             'status' => $request->status,
-        ]);
+        ];
+
+        // Ensure payment status is synced if confirming
+        if ($request->status == 'confirmed') {
+            $data['payment_status'] = 'paid';
+            if (!$booking->paid_at) {
+                $data['paid_at'] = \Carbon\Carbon::now();
+            }
+        } elseif ($request->status == 'cancelled') {
+             // Optional: handle payment status on cancel
+        }
+
+        $booking->update($data);
 
         return back()->with('success', 'Status booking diperbarui.');
     }

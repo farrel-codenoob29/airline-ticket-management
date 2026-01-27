@@ -196,13 +196,19 @@ class BookingController extends Controller
             return back()->withErrors(['error' => 'Tiket tidak dapat dibatalkan karena sudah dikonfirmasi.']);
         }
 
-        // $flight = $booking->flight;
-        // $flight->increment('capacity'); // Removed
-
         $booking->delete();
 
         return back()->with('success', 'Tiket berhasil dibatalkan.');
     }
 
+    public function showModal($id)
+    {
+        $booking = Booking::with(['flight.airline', 'flight.fromAirport', 'flight.toAirport'])->findOrFail($id);
+        
+        if ($booking->user_id !== auth()->id()) {
+            abort(403);
+        }
 
+        return view('user.bookings.modal.show', compact('booking'));
+    }
 }
