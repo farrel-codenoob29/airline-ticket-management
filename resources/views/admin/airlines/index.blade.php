@@ -1,32 +1,39 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Manage Maskapai') }}
-        </h2>
-    </x-slot>
+    <div class="px-6 py-6">
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Manajemen Maskapai</h2>
+                <p class="text-gray-500 text-sm mt-1">Kelola data maskapai dan kapasitas pesawat.</p>
+            </div>
+            <button id="OpenCreateAirlineModal"
+                class="group relative inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white transition-all duration-200 bg-blue-600 font-pj rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 hover:bg-blue-700 active:scale-95 shadow-lg shadow-blue-500/30 overflow-hidden">
+                <span
+                    class="absolute inset-0 w-full h-full bg-gradient-to-br from-blue-500 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
+                <svg class="relative w-5 h-5 mr-2 transform transition-transform group-hover:rotate-90" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span class="relative">Tambah Maskapai</span>
+            </button>
+        </div>
 
-    <div class="mt-10 mb-1 mx-2">
-        <button id="OpenCreateAirlineModal"
-            class="inline-block px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg shadow hover:bg-blue-700 transition">
-            + Tambah Maskapai
-        </button>
-    </div>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="container">
-                <table id="airlines-table" class="min-w-full text-sm text-left text-black-600">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+        <!-- Table Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6">
+                <table id="airlines-table"
+                    class="w-full text-sm text-left text-gray-600 hover:text-gray-900 transition-colors">
+                    <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100">
                         <tr>
-                            <th>No</th>
-                            <th>Kode</th>
-                            <th>Nama Maskapai</th>
-                            <th>Negara</th>
-                            <th>Total Kapasitas</th>
-                            <th>Ekonomi</th>
-                            <th>Bisnis</th>
-                            <th>First Class</th>
-                            <th>Aksi</th>
+                            <th class="px-4 py-3 font-semibold rounded-tl-lg">No</th>
+                            <th class="px-4 py-3 font-semibold">Kode</th>
+                            <th class="px-4 py-3 font-semibold">Nama Maskapai</th>
+                            <th class="px-4 py-3 font-semibold">Negara</th>
+                            <th class="px-4 py-3 font-semibold">Total Kapasitas</th>
+                            <th class="px-4 py-3 font-semibold cursor-help" title="Ekonomi">EKO</th>
+                            <th class="px-4 py-3 font-semibold cursor-help" title="Bisnis">BIS</th>
+                            <th class="px-4 py-3 font-semibold cursor-help" title="First Class">FIRST</th>
+                            <th class="px-4 py-3 font-semibold rounded-tr-lg">Aksi</th>
                         </tr>
                     </thead>
                 </table>
@@ -38,6 +45,13 @@
             @push('scripts')
                 <script>
                     $(document).ready(function() {
+                        const formatCapacity = (data) => {
+                            if (data === null || data === undefined || data == 0) {
+                                return '<span class="text-gray-300 font-bold text-lg">-</span>';
+                            }
+                            return `<span class="font-medium text-gray-700">${data}</span>`;
+                        };
+
                         $('#airlines-table').DataTable({
                             processing: true,
                             serverSide: true,
@@ -62,19 +76,25 @@
                                 },
                                 {
                                     data: 'total_capacity',
-                                    name: 'total_capacity'
+                                    name: 'total_capacity',
+                                    render: function(data) {
+                                        return `<span class="font-bold text-blue-600">${data}</span>`;
+                                    }
                                 },
                                 {
                                     data: 'capacity_economy',
-                                    name: 'capacity_economy'
+                                    name: 'capacity_economy',
+                                    render: formatCapacity
                                 },
                                 {
                                     data: 'capacity_business',
-                                    name: 'capacity_business'
+                                    name: 'capacity_business',
+                                    render: formatCapacity
                                 },
                                 {
                                     data: 'capacity_first_class',
-                                    name: 'capacity_first_class'
+                                    name: 'capacity_first_class',
+                                    render: formatCapacity
                                 },
                                 {
                                     data: 'action',
