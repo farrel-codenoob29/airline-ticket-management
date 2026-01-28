@@ -7,11 +7,14 @@
                 <p class="text-gray-500 text-sm mt-1">Kelola jadwal, harga, dan kapasitas penerbangan.</p>
             </div>
             <button id="OpenCreateModal"
-                class="inline-flex items-center px-5 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-blue-600/30 hover:bg-blue-700 hover:shadow-blue-600/40 transition-all duration-200 transform hover:-translate-y-0.5">
-                <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                class="group relative inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white transition-all duration-200 bg-blue-600 font-pj rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 hover:bg-blue-700 active:scale-95 shadow-lg shadow-blue-500/30 overflow-hidden">
+                <span
+                    class="absolute inset-0 w-full h-full bg-gradient-to-br from-blue-500 to-blue-700 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
+                <svg class="relative w-5 h-5 mr-2 transform transition-transform group-hover:rotate-90" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                Tambah Penerbangan
+                <span class="relative">Tambah Penerbangan</span>
             </button>
         </div>
 
