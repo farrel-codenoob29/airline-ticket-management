@@ -169,6 +169,9 @@ class PaymentController extends Controller
         $booking = Booking::where('booking_code', $bookingCode)->firstOrFail();
         $totalPrice = Booking::where('booking_code', $bookingCode)->sum('total_price');
 
+        // Save Payment Method
+        $booking->update(['payment_method' => $request->payment_type]);
+
         // Midtrans Config
         \Midtrans\Config::$serverKey = config('midtrans.server_key');
         \Midtrans\Config::$isProduction = config('midtrans.is_production');
