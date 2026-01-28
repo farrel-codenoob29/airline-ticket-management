@@ -8,6 +8,8 @@ use App\Models\Booking;
 use App\Models\Flight;
 use App\Http\Controllers\Controller;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 
 class BookingController extends Controller
@@ -241,5 +243,26 @@ class BookingController extends Controller
         }
 
         return view('user.bookings.modal.show', compact('booking'));
+    }
+
+    public function printTicket(Booking $booking)
+    {
+        if ($booking->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        if ($booking->status !== 'confirmed') {
+            return back()->with('error', 'Tiket belum dikonfirmasi.');
+        }
+
+        $booking->load(['flight.airline', 'flight.fromAirport', 'flight.toAirport']);
+
+        // Generate QR Code
+        $qrcode = base64_encode(QrCode::format('svg')->size(100)->generate($booking->booking_code));
+
+        $pdf = Pdf::loadView('user.bookings.ticket_pdf', compact('booking', 'qrcode'));
+        $pdf->setPaper('a4', 'landscape'); // Or portrait, landscape usually nice for tickets
+
+        return $pdf->stream('E-Ticket-' . $booking->booking_code . '.pdf');
     }
 }

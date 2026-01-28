@@ -239,7 +239,7 @@
                                     @endif
 
                                     @if ($booking->status == 'confirmed')
-                                        <button
+                                        <a href="{{ route('user.bookings.ticket', $booking->id) }}" target="_blank"
                                             class="w-full py-2 px-4 rounded-xl text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors flex items-center justify-center gap-1">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -248,7 +248,7 @@
                                                 </path>
                                             </svg>
                                             E-Ticket
-                                        </button>
+                                        </a>
                                     @endif
 
                                 </div>

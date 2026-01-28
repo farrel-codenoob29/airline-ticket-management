@@ -98,6 +98,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/available-seats/{flight}', 'availableSeats')->name('bookings.available-seats');
                 Route::delete('/{booking}', 'destroy')->name('bookings.destroy');
                 Route::get('/{id}/modal', 'showModal')->name('bookings.modal');
+                Route::get('/{booking}/ticket', 'printTicket')->name('bookings.ticket');
             });
 
             // Payment Routes
