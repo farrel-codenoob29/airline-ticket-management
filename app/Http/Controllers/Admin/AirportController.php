@@ -101,31 +101,31 @@ class AirportController extends Controller
                 ->addColumn('action', function ($row) {
 
                     $btn = '
+                        <div class="flex items-center space-x-2">
                         <button
-                            class="editAirportModal inline-flex items-center px-3 py-1.5 mr-2 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="editAirportModal group flex items-center justify-center w-8 h-8 bg-blue-50 text-blue-600 rounded-lg border border-blue-100 hover:bg-blue-600 hover:text-white hover:shadow-md transition-all duration-200"
                             data-url="' . route('admin.airports.edit', $row->id) . '"
                             title="Edit Bandara">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4 12.5-12.5z" />
+                            <svg class="w-4 h-4 transform group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                             </svg>
-                            Edit
                         </button>';
 
                     $btn .= '
                         <button
-                            class="deleteAirportBtn inline-flex items-center px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                            class="deleteAirportBtn group flex items-center justify-center w-8 h-8 bg-red-50 text-red-600 rounded-lg border border-red-100 hover:bg-red-600 hover:text-white hover:shadow-md transition-all duration-200"
                             data-id="' . $row->id . '"
                             title="Hapus Bandara">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 transform group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                                 <polyline points="3 6 5 6 21 6" />
                                 <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
                                 <path d="M10 11v6" />
                                 <path d="M14 11v6" />
                                 <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
                             </svg>
-                            Delete
-                        </button>';
+                        </button>
+                        </div>';
 
                     return $btn;
                 })
