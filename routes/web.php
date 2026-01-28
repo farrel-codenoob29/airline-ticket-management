@@ -105,6 +105,8 @@ Route::middleware(['auth'])->group(function () {
             Route::controller(\App\Http\Controllers\User\PaymentController::class)->prefix('payment')->name('payment.')->group(function () {
                 Route::get('/history', 'history')->name('history');
                 Route::get('/{bookingCode}', 'index')->name('index');
+                Route::get('/{bookingCode}/success', 'success')->name('success');
+                Route::get('/{bookingCode}/dev-pay', 'devPay')->name('dev_pay'); // Dev Bypass
                 Route::post('/{bookingCode}/method', 'updateMethod')->name('update_method');
                 Route::post('/{bookingCode}/upload', 'uploadProof')->name('upload');
             });

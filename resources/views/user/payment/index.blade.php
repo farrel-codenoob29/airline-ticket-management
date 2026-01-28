@@ -8,6 +8,12 @@
     <div class="py-12">
         <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
 
+            @if (session('error'))
+                <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-200">
+                    <strong>Error:</strong> {{ session('error') }}
+                </div>
+            @endif
+
             <!-- Order Details Card -->
             <div class="bg-white p-6 rounded-xl shadow-sm border mb-6 relative overflow-hidden">
                 <!-- Decorative background circle -->
@@ -64,14 +70,16 @@
             <!-- Action Buttons Area -->
             <div class="space-y-4">
                 @if ($booking->payment_status == 'waiting_payment')
-                    <button onclick="document.getElementById('paymentMethodModal').classList.remove('hidden')"
+                    <button id="pay-button"
                         class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1 flex items-center justify-center space-x-2">
-                        <span>Pilih Metode Pembayaran</span>
+                        <span>Bayar Sekarang</span>
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </button>
+                    <!-- Fallback for manual or debug if Snap fails -->
+                    {{-- <button onclick="document.getElementById('paymentMethodModal').classList.remove('hidden')" ... > --}}
                 @elseif($booking->payment_status == 'pending_verification')
                     <button onclick="document.getElementById('verificationModal').classList.remove('hidden')"
                         class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition duration-300 flex items-center justify-center space-x-2">
@@ -100,8 +108,75 @@
                 @endif
             </div>
 
+            {{-- Dev Button for Testing --}}
+            @if (config('app.env') == 'local')
+                <div class="mt-8 pt-4 border-t border-dashed text-center">
+                    <a href="{{ route('user.payment.dev_pay', $bookingCode) }}"
+                        class="inline-block px-4 py-2 rounded border border-gray-300 bg-gray-50 text-gray-500 text-xs font-mono hover:bg-gray-100 transition">
+                        [DEV] Force Payment Success (Bypass)
+                    </a>
+                </div>
+            @endif
+
         </div>
     </div>
+
+    <!-- Midtrans Snap Script -->
+    @push('scripts')
+        <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('midtrans.client_key') }}">
+        </script>
+        <script type="text/javascript">
+            console.log('Payment Page Loaded');
+            const payButton = document.getElementById('pay-button');
+            const snapToken = '{{ $snapToken }}';
+
+            console.log('Snap Token available:', snapToken ? 'YES' : 'NO');
+            if (snapToken) console.log('Token length:', snapToken.length);
+
+            if (payButton) {
+                console.log('Pay button element found');
+                payButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Pay button clicked!');
+
+                    if (!snapToken) {
+                        alert("Error: Snap Token is missing. Please refresh the page.");
+                        return;
+                    }
+
+                    if (typeof snap === 'undefined') {
+                        console.error('Snap JS not loaded');
+                        alert("Error: Midtrans JS not loaded. Check internet connection.");
+                        return;
+                    }
+
+                    console.log('Starting Snap...');
+                    snap.pay(snapToken, {
+                        onSuccess: function(result) {
+                            console.log('Success', result);
+                            window.location.href =
+                                "{{ route('user.payment.success', $bookingCode) }}?order_id=" + result
+                                .order_id + "&status_code=" + result.status_code + "&transaction_status=" +
+                                result.transaction_status;
+                        },
+                        onPending: function(result) {
+                            console.log('Pending', result);
+                            // alert("Pending...");
+                        },
+                        onError: function(result) {
+                            console.log('Error', result);
+                            alert("Payment Failed: " + JSON.stringify(result));
+                        },
+                        onClose: function() {
+                            console.log('Popup closed');
+                        }
+                    });
+                });
+            } else {
+                console.error('CRITICAL: Pay button not found in DOM');
+            }
+        </script>
+    @endpush
 
     <!-- MODALS -->
 

@@ -44,7 +44,40 @@ class PaymentController extends Controller
 
         $totalPrice = $bookings->sum('total_price');
 
-        return view('user.payment.index', compact('booking', 'bookings', 'totalPrice', 'bookingCode'));
+        // Midtrans Config
+        \Midtrans\Config::$serverKey = config('midtrans.server_key');
+        \Midtrans\Config::$isProduction = config('midtrans.is_production');
+        \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
+        \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
+
+        // Check if snap_token already exists in booking (optional, to avoid re-generating)
+        // For now, let's regenerate or use session if needed. 
+        // We'll regenerate for simplicity or pass params.
+        
+        $params = [
+            'transaction_details' => [
+                'order_id' => $bookingCode . '-' . time(),
+                'gross_amount' => (int) $totalPrice, // Must be integer
+            ],
+            'customer_details' => [
+                'first_name' => $booking->passenger_name, // Or user name
+                'email' => $booking->passenger_email,
+                'phone' => auth()->user()->phone ?? '08123456789', // Fallback or fetch from user
+            ],
+        ];
+
+        try {
+            // Use createTransaction to get both token and redirect_url
+            $transaction = \Midtrans\Snap::createTransaction($params);
+            $snapToken = $transaction->token;
+            $redirectUrl = $transaction->redirect_url;
+        } catch (\Exception $e) {
+            $snapToken = null;
+            $redirectUrl = null;
+            session()->flash('error', 'Midtrans Error: ' . $e->getMessage());
+        }
+
+        return view('user.payment.index', compact('booking', 'bookings', 'totalPrice', 'bookingCode', 'snapToken', 'redirectUrl'));
     }
 
     public function updateMethod(Request $request, $bookingCode)
@@ -58,6 +91,62 @@ class PaymentController extends Controller
         ]);
 
         return redirect()->route('user.payment.index', $bookingCode);
+    }
+
+    public function success(Request $request, $bookingCode)
+    {
+        $booking = Booking::where('booking_code', $bookingCode)->firstOrFail();
+
+        // Localhost Fix: Check status directly from Midtrans API 
+        // because Webhook won't reach localhost without Ngrok.
+        
+        try {
+            \Midtrans\Config::$serverKey = config('midtrans.server_key');
+            \Midtrans\Config::$isProduction = config('midtrans.is_production');
+            \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
+            \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
+
+            $midtransOrderId = $request->query('order_id') ?? $bookingCode;
+            $status = \Midtrans\Transaction::status($midtransOrderId);
+            $transactionStatus = $status->transaction_status;
+            $fraudStatus = $status->fraud_status;
+
+            if ($transactionStatus == 'capture') {
+                if ($fraudStatus == 'challenge') {
+                    $booking->update(['payment_status' => 'pending_verification']);
+                } else {
+                    $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
+                }
+            } elseif ($transactionStatus == 'settlement') {
+                $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
+            } elseif ($transactionStatus == 'pending') {
+                $booking->update(['payment_status' => 'waiting_payment']);
+            } elseif ($transactionStatus == 'deny' || $transactionStatus == 'expire' || $transactionStatus == 'cancel') {
+                $booking->update(['payment_status' => 'cancelled', 'status' => 'cancelled']);
+            }
+
+        } catch (\Exception $e) {
+            // Ignore error if transaction not found (e.g. direct access)
+        }
+        
+        return view('user.payment.success', compact('booking'));
+    }
+
+    // Dev/Localhost only: Bypass payment for testing
+    public function devPay($bookingCode)
+    {
+        if (config('app.env') !== 'local' && !config('midtrans.is_production')) {
+             abort(403); 
+        }
+
+        $booking = Booking::where('booking_code', $bookingCode)->firstOrFail();
+        $booking->update([
+            'payment_status' => 'paid',
+            'status' => 'confirmed', 
+            'paid_at' => now()
+        ]);
+
+        return redirect()->route('user.payment.success', $bookingCode)->with('success', 'Bypassed Payment (Dev Mode)');
     }
 
     public function uploadProof(Request $request, $bookingCode)
