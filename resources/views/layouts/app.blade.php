@@ -34,7 +34,8 @@
         @endif
 
         <!-- Main Content Wrapper -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div
+            class="flex-1 flex flex-col min-w-0 {{ auth()->check() && auth()->user()->hasRole('admin') ? 'overflow-hidden' : '' }}">
 
             <!-- Mobile Header (Visible on small screens) -->
             <div class="md:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3">
@@ -84,7 +85,8 @@
             </div>
 
             <!-- Page Content -->
-            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+            <main
+                class="flex-1 {{ auth()->check() && auth()->user()->hasRole('admin') ? 'overflow-x-hidden overflow-y-auto' : '' }} bg-gray-50">
                 <!-- Page Heading (Optional) -->
                 @if (isset($header))
                     <header class="bg-white shadow-sm border-b border-gray-100">
