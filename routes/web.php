@@ -75,8 +75,6 @@ Route::middleware(['auth'])->group(function () {
 
     });
 
-
-
     // User Routes
     Route::middleware('role:user')->prefix('user')->name('user.')->group(function () {
 
@@ -108,7 +106,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/{bookingCode}/success', 'success')->name('success');
                 Route::get('/{bookingCode}/dev-pay', 'devPay')->name('dev_pay'); // Dev Bypass
                 Route::post('/{bookingCode}/method', 'updateMethod')->name('update_method');
-                Route::post('/{bookingCode}/upload', 'uploadProof')->name('upload');
+                Route::post('/{bookingCode}/charge', 'charge')->name('charge');
             });
         });
     });

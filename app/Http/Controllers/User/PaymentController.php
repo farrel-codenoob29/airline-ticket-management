@@ -114,6 +114,7 @@ class PaymentController extends Controller
             if ($transactionStatus == 'capture') {
                 if ($fraudStatus == 'challenge') {
                     $booking->update(['payment_status' => 'pending_verification']);
+                    return redirect()->route('user.payment.index', $bookingCode)->with('info', 'Pembayaran sedang diverifikasi.');
                 } else {
                     $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
                 }
@@ -121,12 +122,20 @@ class PaymentController extends Controller
                 $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
             } elseif ($transactionStatus == 'pending') {
                 $booking->update(['payment_status' => 'waiting_payment']);
+                return redirect()->route('user.payment.index', $bookingCode)->with('warning', 'Pembayaran belum diselesaikan. Silakan lakukan pembayaran.');
             } elseif ($transactionStatus == 'deny' || $transactionStatus == 'expire' || $transactionStatus == 'cancel') {
                 $booking->update(['payment_status' => 'cancelled', 'status' => 'cancelled']);
+                return redirect()->route('user.payment.index', $bookingCode)->with('error', 'Pembayaran gagal atau kadaluarsa.');
             }
 
         } catch (\Exception $e) {
             // Ignore error if transaction not found (e.g. direct access)
+            // If direct access and no status check possible, generic check
+        }
+        
+        // Final check before showing success view
+        if ($booking->payment_status !== 'paid') {
+             return redirect()->route('user.payment.index', $bookingCode)->with('warning', 'Status pembayaran belum terkonfirmasi.');
         }
         
         return view('user.payment.success', compact('booking'));
@@ -149,26 +158,52 @@ class PaymentController extends Controller
         return redirect()->route('user.payment.success', $bookingCode)->with('success', 'Bypassed Payment (Dev Mode)');
     }
 
-    public function uploadProof(Request $request, $bookingCode)
+
+    public function charge(Request $request, $bookingCode)
     {
         $request->validate([
-            'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'payment_method' => 'required|in:retail,transfer_bank',
+            'payment_type' => 'required|in:gopay,bank_transfer',
+            'bank' => 'nullable|required_if:payment_type,bank_transfer|in:bca,bni,bri,mandiri,permata',
         ]);
 
-        if ($request->hasFile('payment_proof')) {
-            $path = $request->file('payment_proof')->store('payment_proofs', 'public');
+        $booking = Booking::where('booking_code', $bookingCode)->firstOrFail();
+        $totalPrice = Booking::where('booking_code', $bookingCode)->sum('total_price');
 
-            Booking::where('booking_code', $bookingCode)->update([
-                'payment_proof' => $path,
-                'payment_method' => $request->payment_method,
-                'payment_status' => 'pending_verification', // User uploaded proof
-                'paid_at' => \Carbon\Carbon::now(), 
-            ]);
+        // Midtrans Config
+        \Midtrans\Config::$serverKey = config('midtrans.server_key');
+        \Midtrans\Config::$isProduction = config('midtrans.is_production');
+        \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
+        \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
 
-            return redirect()->route('user.payment.index', $bookingCode)->with('success', 'Bukti pembayaran berhasil diupload. Mohon tunggu verifikasi admin.');
+        $params = [
+            'payment_type' => $request->payment_type,
+            'transaction_details' => [
+                'order_id' => $bookingCode . '-' . time(), // Unique ID per attempt
+                'gross_amount' => (int) $totalPrice,
+            ],
+            'customer_details' => [
+                'first_name' => $booking->passenger_name,
+                'email' => $booking->passenger_email,
+                'phone' => auth()->user()->phone ?? '08123456789',
+            ],
+        ];
+
+        if ($request->payment_type == 'gopay') {
+            $params['gopay'] = [
+                'enable_callback' => true,
+                'callback_url' => route('user.payment.success', $bookingCode) // Optional redirect
+            ];
+        } elseif ($request->payment_type == 'bank_transfer') {
+            $params['bank_transfer'] = [
+                'bank' => $request->bank
+            ];
         }
 
-        return back()->with('error', 'Gagal upload bukti.');
+        try {
+            $response = \Midtrans\CoreApi::charge($params);
+            return response()->json($response);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

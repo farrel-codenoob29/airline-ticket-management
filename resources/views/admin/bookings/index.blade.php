@@ -21,7 +21,6 @@
                             <th class="px-4 py-3 font-semibold">Rute</th>
                             <th class="px-4 py-3 font-semibold">Tipe Tiket</th>
                             <th class="px-4 py-3 font-semibold">Total Harga</th>
-                            <th class="px-4 py-3 font-semibold">Bukti Bayar</th>
                             <th class="px-4 py-3 font-semibold">Status</th>
                             <th class="px-4 py-3 font-semibold rounded-tr-lg">Aksi</th>
                         </tr>
@@ -174,12 +173,6 @@
                                 render: function(data) {
                                     return `<span class="font-semibold text-gray-900">${data}</span>`;
                                 }
-                            },
-                            {
-                                data: 'payment_proof',
-                                name: 'payment_proof',
-                                orderable: false,
-                                searchable: false
                             },
                             {
                                 data: 'status',
