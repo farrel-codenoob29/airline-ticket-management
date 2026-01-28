@@ -27,6 +27,7 @@ class FlightController extends Controller
     {
         $flights = Flight::with(['fromAirport', 'toAirport'])
             ->where('capacity', '>', 0)
+            ->where('departure_time', '>', Carbon::now()) // Hide past flights
             ->orderBy('departure_time')
             ->get();
 
@@ -201,6 +202,12 @@ class FlightController extends Controller
                 ->addColumn('price_first_class', function ($row) {
                     return $row->price_first_class ? 'Rp ' . number_format($row->price_first_class, 0, ',', '.') : '-';
                 })
+                ->addColumn('status', function ($row) {
+                    if (Carbon::now()->greaterThan($row->departure_time)) {
+                        return '<span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">Selesai/Expired</span>';
+                    }
+                    return '<span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-bold">Scheduled</span>';
+                })
                 ->addColumn('aksi', function ($row) {
                     $btn = '
                         <button
@@ -232,7 +239,7 @@ class FlightController extends Controller
                     return $btn;
                 })
 
-                ->rawColumns(['aksi'])
+                ->rawColumns(['status', 'aksi'])
                 ->make(true);
         }
     }

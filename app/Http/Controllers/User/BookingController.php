@@ -14,6 +14,14 @@ class BookingController extends Controller
 {
     public function index()
     {
+        // AUTO-UPDATE: Set status 'confirmed' -> 'expired' if flight departure_time has passed
+        Booking::where('user_id', auth()->id())
+            ->where('status', 'confirmed')
+            ->whereHas('flight', function ($query) {
+                $query->where('departure_time', '<', \Carbon\Carbon::now());
+            })
+            ->update(['status' => 'expired']);
+
         $bookings = Booking::with(['flight.fromAirport', 'flight.toAirport'])
             ->where('user_id', auth()->id()) // 🛡️ hanya booking milik user
             ->where('user_hidden', false)
@@ -26,6 +34,12 @@ class BookingController extends Controller
     public function create($flightId)
     {
         $flight = Flight::with(['airline', 'fromAirport', 'toAirport'])->findOrFail($flightId);
+        
+        // Prevent booking past flights
+        if ($flight->departure_time < now()) {
+            return redirect()->back()->with('error', 'Maaf, penerbangan ini sudah berangkat atau kedaluwarsa.');
+        }
+
         return view('user.bookings.create', compact('flight'));
     }
 
@@ -42,13 +56,17 @@ class BookingController extends Controller
             'passenger_email' => 'required|email',
         ]);
 
+        $flight = Flight::with('airline', 'fromAirport', 'toAirport')->findOrFail($request->flight_id);
+
+        if ($flight->departure_time < now()) {
+            return redirect()->route('user.flights.index')->with('error', 'Penerbangan sudah kedaluwarsa.');
+        }
+
         $selectedSeats = json_decode($request->selected_seats, true);
         
         if (count($selectedSeats) !== (int)$request->passenger_count) {
              return back()->withErrors(['selected_seats' => 'Jumlah kursi yang dipilih tidak sesuai dengan jumlah penumpang.'])->withInput();
         }
-
-        $flight = Flight::with('airline', 'fromAirport', 'toAirport')->findOrFail($request->flight_id);
         
         // Calculate total price
         $priceColumn = 'price_' . $request->ticket_class;
@@ -78,6 +96,12 @@ class BookingController extends Controller
         ]);
 
         $flight = Flight::with('airline')->findOrFail($request->flight_id);
+
+        // Final check for expiration
+        if ($flight->departure_time < now()) {
+            return redirect()->route('user.flights.index')->with('error', 'Gagal memproses. Penerbangan ini sudah berangkat.');
+        }
+
         $bookingCode = 'ORD-' . strtoupper(uniqid());
         $priceColumn = 'price_' . $request->ticket_class;
         $unitPrice = $flight->$priceColumn;

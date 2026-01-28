@@ -8,6 +8,8 @@ use Yajra\DataTables\Facades\DataTables;
 
 use App\Http\Controllers\Controller;
 
+use Carbon\Carbon;
+
 class BookingController extends Controller
 {
     public function index()
@@ -30,7 +32,7 @@ class BookingController extends Controller
         if ($request->status == 'confirmed') {
             $data['payment_status'] = 'paid';
             if (!$booking->paid_at) {
-                $data['paid_at'] = \Carbon\Carbon::now();
+                $data['paid_at'] = Carbon::now();
             }
         } elseif ($request->status == 'cancelled') {
              $data['cancellation_reason'] = $request->cancellation_reason;
@@ -74,6 +76,19 @@ class BookingController extends Controller
     public function getTable(Request $request)
     {
         if ($request->ajax()) {
+            // AUTO-UPDATE: Set status 'confirmed' -> 'expired' if flight departure_time has passed
+            try {
+                Booking::where('status', 'confirmed')
+                    ->whereHas('flight', function ($query) {
+                        $query->where('departure_time', '<', Carbon::now());
+                    })
+                    ->update(['status' => 'expired']);
+            } catch (\Exception $e) {
+                // Log error but allow table to load
+                \Log::error("Failed to auto-expire bookings: " . $e->getMessage());
+            }
+
+
             $bookings = Booking::with(['user', 'flight.fromAirport', 'flight.toAirport']);
 
             return DataTables::of($bookings)
@@ -95,6 +110,8 @@ class BookingController extends Controller
                          $statusClass = 'bg-yellow-100 text-yellow-700';
                     } elseif ($booking->status == 'confirmed') {
                          $statusClass = 'bg-green-100 text-green-700';
+                    } elseif ($booking->status == 'expired') {
+                        $statusClass = 'bg-red-100 text-red-700 font-bold'; // EXPIRED STYLE
                     } else {
                          $statusClass = 'bg-gray-100 text-gray-700';
                     }
@@ -140,7 +157,8 @@ class BookingController extends Controller
                         </button>';
                     }
 
-                    if ($status === 'cancelled') {
+                    // Delete button for Cancelled OR Expired
+                    if ($status === 'cancelled' || $status === 'expired') {
                         // Tombol Hapus
                         $buttons .= '<form method="POST" action="' . route('admin.bookings.destroy', $booking->id) . '" onsubmit="return confirm(\'Yakin ingin menghapus booking ini?\')">'
                             . csrf_field() . method_field('DELETE') . '

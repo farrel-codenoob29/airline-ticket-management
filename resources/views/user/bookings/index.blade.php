@@ -44,6 +44,8 @@
                                             <span class="text-green-600 font-bold">Confirmed</span>
                                         @elseif($booking->status == 'cancelled')
                                             <span class="text-red-600 font-bold">Ditolak / Cancelled</span>
+                                        @elseif($booking->status == 'expired')
+                                            <span class="text-red-600 font-bold">Expired / Kedaluwarsa</span>
                                         @elseif($booking->payment_status == 'waiting_payment')
                                             <span class="text-red-500 font-bold">Menunggu Pembayaran</span>
                                         @elseif($booking->payment_status == 'pending_verification')

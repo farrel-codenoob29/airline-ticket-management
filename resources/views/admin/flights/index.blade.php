@@ -30,6 +30,7 @@
                             <th>Harga Ekonomi</th>
                             <th>Harga Bisnis</th>
                             <th>Harga First Class</th>
+                            <th>Status</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -93,6 +94,10 @@
                                     name: 'price_first_class'
                                 },
                                 {
+                                    data: 'status',
+                                    name: 'status'
+                                },
+                                {
                                     data: 'aksi',
                                     name: 'aksi',
                                     orderable: false,
@@ -122,7 +127,8 @@
                                     $('#editFlightId').val(data.id);
                                     $('#edit_flight_code').val(data.flight_code);
                                     $('#edit_airline_id').val(data
-                                    .airline_id); // Assuming controller returns airline_id on fetching single flight? Controller `show` returns airline name currently. I need `edit` method in controller to return raw data or include airline_id. 
+                                        .airline_id
+                                        ); // Assuming controller returns airline_id on fetching single flight? Controller `show` returns airline name currently. I need `edit` method in controller to return raw data or include airline_id. 
                                     // Checking controller edit: `return response()->json($flight);`. Flight model has airline_id. So data.airline_id is available.
                                     $('#edit_from_airport_id').val(data.from_airport_id);
                                     $('#edit_to_airport_id').val(data.to_airport_id);
