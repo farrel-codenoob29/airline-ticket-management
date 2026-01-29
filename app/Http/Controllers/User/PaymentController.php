@@ -113,18 +113,18 @@ class PaymentController extends Controller
 
             if ($transactionStatus == 'capture') {
                 if ($fraudStatus == 'challenge') {
-                    $booking->update(['payment_status' => 'pending_verification']);
+                    Booking::where('booking_code', $bookingCode)->update(['payment_status' => 'pending_verification']);
                     return redirect()->route('user.payment.index', $bookingCode)->with('info', 'Pembayaran sedang diverifikasi.');
                 } else {
-                    $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
+                    Booking::where('booking_code', $bookingCode)->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
                 }
             } elseif ($transactionStatus == 'settlement') {
-                $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
+                Booking::where('booking_code', $bookingCode)->update(['payment_status' => 'paid', 'status' => 'confirmed', 'paid_at' => now()]);
             } elseif ($transactionStatus == 'pending') {
-                $booking->update(['payment_status' => 'waiting_payment']);
+                Booking::where('booking_code', $bookingCode)->update(['payment_status' => 'waiting_payment']);
                 return redirect()->route('user.payment.index', $bookingCode)->with('warning', 'Pembayaran belum diselesaikan. Silakan lakukan pembayaran.');
             } elseif ($transactionStatus == 'deny' || $transactionStatus == 'expire' || $transactionStatus == 'cancel') {
-                $booking->update(['payment_status' => 'cancelled', 'status' => 'cancelled']);
+                Booking::where('booking_code', $bookingCode)->update(['payment_status' => 'cancelled', 'status' => 'cancelled']);
                 return redirect()->route('user.payment.index', $bookingCode)->with('error', 'Pembayaran gagal atau kadaluarsa.');
             }
 
@@ -149,7 +149,7 @@ class PaymentController extends Controller
         }
 
         $booking = Booking::where('booking_code', $bookingCode)->firstOrFail();
-        $booking->update([
+        Booking::where('booking_code', $bookingCode)->update([
             'payment_status' => 'paid',
             'status' => 'confirmed', 
             'paid_at' => now()
@@ -170,7 +170,7 @@ class PaymentController extends Controller
         $totalPrice = Booking::where('booking_code', $bookingCode)->sum('total_price');
 
         // Save Payment Method
-        $booking->update(['payment_method' => $request->payment_type]);
+        Booking::where('booking_code', $bookingCode)->update(['payment_method' => $request->payment_type]);
 
         // Midtrans Config
         \Midtrans\Config::$serverKey = config('midtrans.server_key');
